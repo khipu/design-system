@@ -28,7 +28,7 @@ class KdsFeedbackCardTagLib implements TaglibAttributes {
         }
 
         String idEsc = id.encodeAsHTML()
-        String resolvedIcon = (submitted ? 'check' : ((icon && icon.trim()) ? icon : 'auto_awesome')).encodeAsHTML()
+        String resolvedIcon = (submitted ? 'check' : ((icon && icon.trim()) ? icon.trim() : 'auto_awesome')).encodeAsHTML()
 
         def classes = ['kds-feedback-card']
         if (submitted) classes << 'kds-feedback-card--submitted'

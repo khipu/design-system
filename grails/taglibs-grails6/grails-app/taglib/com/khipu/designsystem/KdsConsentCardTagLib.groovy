@@ -7,8 +7,8 @@ package com.khipu.designsystem
  * the view's own `g:form`).
  *
  * `sections` is `[[title | titleCode, items: [[icon?, text | code]]]]`: plain data maps,
- * not Grails tag attrs, so they're resolved with their own (non-removing) helper rather
- * than the `TaglibAttributes` trait's attrs-map ones.
+ * not Grails tag attrs, so they're resolved with `TaglibAttributes.resolveTextOrCode`
+ * directly (there's nothing to `remove()` from a data map).
  */
 class KdsConsentCardTagLib implements TaglibAttributes {
     static namespace = 'kds'
@@ -43,13 +43,13 @@ class KdsConsentCardTagLib implements TaglibAttributes {
         out << '</div>'
         out << '<div class="kds-consent-card-body">'
         sections.eachWithIndex { section, i ->
-            String sectionTitle = resolveMapText(section, 'title', 'titleCode')
+            String sectionTitle = resolveTextOrCode(section.title, section.titleCode)
             out << "<div class=\"kds-consent-card-section\" role=\"group\" aria-labelledby=\"${idEsc}-s${i}\">"
             out << "<div class=\"kds-consent-card-section-title\" role=\"heading\" aria-level=\"3\" id=\"${idEsc}-s${i}\">${sectionTitle}</div>"
             out << '<ul class="kds-consent-card-items">'
             (section.items ?: []).each { item ->
                 String icon = item.icon?.toString()
-                String text = resolveMapText(item, 'text', 'code')
+                String text = resolveTextOrCode(item.text, item.code)
                 out << '<li class="kds-consent-card-item">'
                 if (icon) out << "<i class=\"material-symbols-outlined\" aria-hidden=\"true\">${icon.encodeAsHTML()}</i>"
                 out << "<span>${text}</span>"
@@ -64,16 +64,5 @@ class KdsConsentCardTagLib implements TaglibAttributes {
         out << '</div>'
         out << '</div>'
         out << '</section>'
-    }
-
-    private String resolveMapText(Map data, String textKey, String codeKey) {
-        def text = data[textKey]
-        def code = data[codeKey]
-        if (text != null && text.toString().trim()) return text.toString().encodeAsHTML()
-        if (code != null && code.toString().trim()) {
-            String resolvedCode = code.toString()
-            return message(code: resolvedCode, default: resolvedCode.encodeAsHTML())
-        }
-        null
     }
 }
