@@ -134,13 +134,13 @@
 
 <%-- Tarjetas: las pantallas con formulario usan el propio g:form como tarjeta
      (class="kds-card-elevated …"): g:form aporta action, método y token, y no se anidan
-     elementos. kds:card es para las tarjetas sin formulario (inicio, evaluación de riesgo,
+     elementos. kds:card tag="div" es para las tarjetas sin formulario (inicio, evaluación de riesgo,
      alta lista). --%>
 
 <%-- =====================================================================================
      startOnboarding.gsp (existe) — punto de entrada
      ===================================================================================== --%>
-<kds:card cssClass="kds-max-w-md kds-flex kds-flex-col kds-gap-2">
+<kds:card tag="div" cssClass="kds-max-w-md kds-flex kds-flex-col kds-gap-2">
   <h1 class="kds-m-0"><g:message code="merchant.onboarding.start.card.title"/></h1>
   <p class="kds-m-0"><g:message code="merchant.onboarding.start.card.description"/></p>
   <mat:button type="primary" href="${createLink(action: 'selectCountry')}"
@@ -537,7 +537,7 @@
      model: validationSteps [{key, labelCode, status}], timedOut (sin respuesta a tiempo),
             contactEmail
      ===================================================================================== --%>
-<kds:card cssClass="kds-max-w-md kds-flex kds-flex-col kds-gap-2">
+<kds:card tag="div" cssClass="kds-max-w-md kds-flex kds-flex-col kds-gap-2">
   <g:if test="${timedOut}">
     <%-- Sin respuesta: el alta queda guardada y se avisa por correo cuando se pueda firmar.
          kds:onboardingState pinta el bloque de estado y su acción ("Entendido" → drafts);
@@ -713,7 +713,7 @@
      onboardingDone.gsp — cuenta creada + encuesta opcional (no bloquea nada)
      ===================================================================================== --%>
 <div class="kds-max-w-md kds-flex kds-flex-col kds-gap-2">
-  <kds:card cssClass="kds-flex kds-flex-col kds-gap-2">
+  <kds:card tag="div" cssClass="kds-flex kds-flex-col kds-gap-2">
     <h1 class="kds-m-0"><g:message code="merchant.onboarding.done.title"/></h1>
     <kds:statusBlock status="success" icon="check"
                      title="${message(code: 'merchant.onboarding.done.subtitle')}"/>
