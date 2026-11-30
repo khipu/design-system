@@ -132,17 +132,22 @@
 --%>
 
 
+<%-- Tarjetas: las pantallas con formulario usan el propio g:form como tarjeta
+     (class="kds-card-elevated …"): g:form aporta action, método y token, y no se anidan
+     elementos. kds:card es para las tarjetas sin formulario (inicio, evaluación de riesgo,
+     alta lista). --%>
+
 <%-- =====================================================================================
      startOnboarding.gsp (existe) — punto de entrada
      ===================================================================================== --%>
-<div class="kds-card-elevated kds-max-w-md kds-flex kds-flex-col kds-gap-2">
+<kds:card cssClass="kds-max-w-md kds-flex kds-flex-col kds-gap-2">
   <h1 class="kds-m-0"><g:message code="merchant.onboarding.start.card.title"/></h1>
   <p class="kds-m-0"><g:message code="merchant.onboarding.start.card.description"/></p>
   <mat:button type="primary" href="${createLink(action: 'selectCountry')}"
               textCode="merchant.onboarding.start.card.button" cssClass="kds-btn-block"/>
   <mat:button type="text" href="${createLink(action: 'list')}"
               textCode="merchant.onboarding.start.card.later" cssClass="kds-btn-block"/>
-</div>
+</kds:card>
 
 
 <%-- =====================================================================================
@@ -532,7 +537,7 @@
      model: validationSteps [{key, labelCode, status}], timedOut (sin respuesta a tiempo),
             contactEmail
      ===================================================================================== --%>
-<div class="kds-card-elevated kds-max-w-md kds-flex kds-flex-col kds-gap-2">
+<kds:card cssClass="kds-max-w-md kds-flex kds-flex-col kds-gap-2">
   <g:if test="${timedOut}">
     <%-- Sin respuesta: el alta queda guardada y se avisa por correo cuando se pueda firmar.
          kds:onboardingState pinta el bloque de estado y su acción ("Entendido" → drafts);
@@ -564,7 +569,7 @@
     </div>
   </g:else>
   <g:render template="/merchant/draftFooter"/>
-</div>
+</kds:card>
 <g:if test="${!timedOut}">
 <kh:script>
   (function () {
@@ -708,12 +713,10 @@
      onboardingDone.gsp — cuenta creada + encuesta opcional (no bloquea nada)
      ===================================================================================== --%>
 <div class="kds-max-w-md kds-flex kds-flex-col kds-gap-2">
-  <div class="kds-card-elevated kds-flex kds-flex-col kds-gap-2">
+  <kds:card cssClass="kds-flex kds-flex-col kds-gap-2">
     <h1 class="kds-m-0"><g:message code="merchant.onboarding.done.title"/></h1>
-    <div class="kds-status-block" data-status="success">
-      <div class="kds-status-block-icon"><i class="material-symbols-outlined">check</i></div>
-      <h2 class="kds-status-block-title"><g:message code="merchant.onboarding.done.subtitle"/></h2>
-    </div>
+    <kds:statusBlock status="success" icon="check"
+                     title="${message(code: 'merchant.onboarding.done.subtitle')}"/>
     <div class="kds-flex kds-justify-center">
       <span class="kds-badge primary">${merchant.name} · ID ${merchant.id}</span>
     </div>
@@ -721,7 +724,7 @@
                 textCode="merchant.onboarding.done.collect" cssClass="kds-btn-block"/>
     <mat:button type="text" href="${createLink(action: 'profile', id: merchant.id)}"
                 textCode="merchant.onboarding.done.options" cssClass="kds-btn-block"/>
-  </div>
+  </kds:card>
 
   <%-- Acción nueva: la actual selectDiscoverySourceSubmit (encuesta al inicio) redirige a
        startOnboarding; esta guarda la respuesta y vuelve aquí con submitted = true. --%>

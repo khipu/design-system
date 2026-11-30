@@ -1,161 +1,188 @@
 /**
  * Khipu Sidebar Navigation - Internal Interactions
  *
- * Maneja la interactividad interna del sidebar:
- * - Dropdown del header
- * - Cambio de nav item activo
+ * Vanilla mirror of KdsNavbar + KdsSidebar for server-rendered pages (payment GSP):
+ * - Header dropdown (context switcher)
+ * - Active nav item
+ * - Mobile drawer opened by the navbar hamburger
+ *
+ * Markup (same as KdsSidebar / kds:sidebar): the header dropdown is driven by a
+ * `button.kds-sidebar-header-toggle` (aria-expanded, aria-controls). The legacy markup
+ * without that button (a clickable `.kds-sidebar-header` div, payment's
+ * `mat:sidebarHeader`) keeps working as before.
  */
 
 (function(global) {
     'use strict';
 
+    var MOBILE_QUERY = '(max-width: 768px)';
+
+    function setArrow(header, open) {
+        var arrow = header.querySelector('.kds-sidebar-dropdown-icon');
+        if (arrow) arrow.style.transform = open ? 'rotate(180deg)' : '';
+    }
+
     /**
-     * Toggle dropdown menu del header
-     * @param {HTMLElement} sidebar - El sidebar element
+     * Header dropdown. With `button.kds-sidebar-header-toggle`: keyboard operable, keeps
+     * aria-expanded in sync, Escape closes it and returns focus to the toggle. Without it
+     * (legacy markup): the whole header toggles on click.
+     * @param {HTMLElement} sidebar
      */
     function initHeaderDropdown(sidebar) {
-        if (!sidebar) return;
-
-        const header = sidebar.querySelector('.kds-sidebar-header');
-        const dropdown = sidebar.querySelector('.kds-sidebar-header-dropdown');
-
+        var header = sidebar.querySelector('.kds-sidebar-header');
+        var dropdown = sidebar.querySelector('.kds-sidebar-header-dropdown');
         if (!header || !dropdown) return;
 
-        // Toggle dropdown on header click
-        header.addEventListener('click', function(e) {
+        var toggle = header.querySelector('.kds-sidebar-header-toggle');
+
+        function setOpen(open) {
+            dropdown.classList.toggle('kds-dropdown-open', open);
+            if (toggle) {
+                toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            } else {
+                setArrow(header, open);
+            }
+        }
+
+        function isOpen() {
+            return dropdown.classList.contains('kds-dropdown-open');
+        }
+
+        (toggle || header).addEventListener('click', function(e) {
+            // Legacy markup: a click on a dropdown link is handled below, not as a toggle.
+            if (!toggle && dropdown.contains(e.target)) return;
             e.stopPropagation();
-            dropdown.classList.toggle('kds-dropdown-open');
-
-            // Rotate arrow icon
-            const arrow = header.querySelector('.kds-sidebar-dropdown-icon');
-            if (arrow) {
-                arrow.style.transform = dropdown.classList.contains('kds-dropdown-open')
-                    ? 'rotate(180deg)'
-                    : 'rotate(0deg)';
-            }
+            setOpen(!isOpen());
         });
 
-        // Close dropdown when clicking outside
         document.addEventListener('click', function(e) {
-            if (!sidebar.contains(e.target)) {
-                dropdown.classList.remove('kds-dropdown-open');
-                const arrow = header.querySelector('.kds-sidebar-dropdown-icon');
-                if (arrow) {
-                    arrow.style.transform = 'rotate(0deg)';
-                }
+            if (isOpen() && !header.contains(e.target)) setOpen(false);
+        });
+
+        header.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && isOpen()) {
+                // Close only the menu, not the mobile drawer.
+                e.stopPropagation();
+                setOpen(false);
+                if (toggle) toggle.focus();
             }
         });
 
-        // Close dropdown when clicking on a dropdown option
-        const dropdownOptions = dropdown.querySelectorAll('a');
-        dropdownOptions.forEach(option => {
+        dropdown.querySelectorAll('a').forEach(function(option) {
             option.addEventListener('click', function() {
-                dropdown.classList.remove('kds-dropdown-open');
-                const arrow = header.querySelector('.kds-sidebar-dropdown-icon');
-                if (arrow) {
-                    arrow.style.transform = 'rotate(0deg)';
-                }
+                setOpen(false);
             });
         });
     }
 
     /**
-     * Maneja cambio de nav item activo
-     * @param {HTMLElement} sidebar - El sidebar element
+     * Active nav item: the server marks the current page (`.active` +
+     * `aria-current="page"`). On click the highlight moves right away (before the page
+     * loads) and `aria-current` moves with it.
+     * @param {HTMLElement} sidebar
      */
     function initNavItems(sidebar) {
-        if (!sidebar) return;
+        // Dropdown links share the class but are not navigation items.
+        var navItems = Array.prototype.filter.call(
+            sidebar.querySelectorAll('.kds-sidebar-nav-item'),
+            function(item) { return !item.closest('.kds-sidebar-header-dropdown'); }
+        );
 
-        const navItems = sidebar.querySelectorAll('.kds-sidebar-nav-item');
-
-        navItems.forEach(item => {
+        navItems.forEach(function(item) {
             item.addEventListener('click', function(e) {
-                // Si tiene href="#", prevenir navegación
-                if (this.getAttribute('href') === '#') {
-                    e.preventDefault();
-                }
+                if (this.getAttribute('href') === '#') e.preventDefault();
+                // Opening in a new tab leaves the current page as it is.
+                if (this.getAttribute('target') === '_blank') return;
 
-                // Remove active class from all items
-                navItems.forEach(navItem => {
+                navItems.forEach(function(navItem) {
                     navItem.classList.remove('active');
+                    navItem.removeAttribute('aria-current');
                 });
-
-                // Add active class to clicked item
                 this.classList.add('active');
+                this.setAttribute('aria-current', 'page');
 
-                // Dispatch custom event
-                const event = new CustomEvent('kds-sidebar-nav-change', {
+                sidebar.dispatchEvent(new CustomEvent('kds-sidebar-nav-change', {
                     detail: {
                         item: this,
-                        text: this.querySelector('span')?.textContent || ''
+                        text: (this.querySelector('span') || {}).textContent || ''
                     },
                     bubbles: true
-                });
-                sidebar.dispatchEvent(event);
+                }));
             });
         });
     }
 
     /**
-     * Mobile hamburger toggle
+     * Mobile drawer: the hamburger opens it (aria-expanded in sync), focus moves to the
+     * close button, Escape or the close button close it and focus returns to the
+     * hamburger. While closed on mobile the drawer is `inert` (its links are off-screen:
+     * neither tabbable nor read). On desktop it is never inert.
+     * @param {HTMLElement} sidebar
      */
-    function initMobileMenu() {
-        const hamburger = document.querySelector('.kds-hamburger-btn');
-        const closeBtn = document.querySelector('.kds-sidebar-close-btn');
-        const sidebar = document.querySelector('.kds-sidebar');
+    function initMobileMenu(sidebar) {
+        var hamburger = document.querySelector('.kds-hamburger-btn');
+        var closeBtn = sidebar.querySelector('.kds-sidebar-close-btn');
+        var mobile = typeof global.matchMedia === 'function' ? global.matchMedia(MOBILE_QUERY) : null;
 
-        if (!hamburger || !sidebar) return;
+        function isOpen() {
+            return sidebar.classList.contains('kds-sidebar-open');
+        }
 
-        // Toggle sidebar con hamburger
-        hamburger.addEventListener('click', function() {
-            sidebar.classList.toggle('kds-sidebar-open');
-        });
+        function syncInert() {
+            if (mobile && mobile.matches && !isOpen()) sidebar.setAttribute('inert', '');
+            else sidebar.removeAttribute('inert');
+        }
 
-        // Cerrar sidebar con botón close
-        if (closeBtn) {
-            closeBtn.addEventListener('click', function() {
-                sidebar.classList.remove('kds-sidebar-open');
+        function setOpen(open, returnFocus) {
+            sidebar.classList.toggle('kds-sidebar-open', open);
+            if (hamburger) hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            syncInert();
+            if (open && closeBtn) closeBtn.focus();
+            if (!open && returnFocus && hamburger) hamburger.focus();
+        }
+
+        syncInert();
+        if (mobile) {
+            if (typeof mobile.addEventListener === 'function') mobile.addEventListener('change', syncInert);
+            else if (typeof mobile.addListener === 'function') mobile.addListener(syncInert);
+        }
+
+        if (hamburger) {
+            if (!hamburger.hasAttribute('aria-expanded')) hamburger.setAttribute('aria-expanded', 'false');
+            hamburger.addEventListener('click', function() {
+                setOpen(!isOpen(), false);
             });
         }
 
-        // Cerrar con ESC
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function() {
+                setOpen(false, true);
+            });
+        }
+
         document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape' && sidebar.classList.contains('kds-sidebar-open')) {
-                sidebar.classList.remove('kds-sidebar-open');
-            }
+            if (e.key === 'Escape' && isOpen()) setOpen(false, true);
         });
     }
 
     /**
-     * Initialize sidebar internal interactions
+     * Initialize sidebar internal interactions. Pages without a sidebar (e.g. the
+     * onboarding flow) are a no-op. Safe to call more than once.
      * @param {Object} options - Configuration options
      * @param {string} options.sidebarSelector - CSS selector for sidebar element
      */
-    function init(options = {}) {
-        const config = {
-            sidebarSelector: options.sidebarSelector || '.kds-sidebar'
-        };
+    function init(options) {
+        options = options || {};
+        var sidebar = document.querySelector(options.sidebarSelector || '.kds-sidebar');
+        if (!sidebar || sidebar.hasAttribute('data-kds-sidebar-ready')) return;
+        sidebar.setAttribute('data-kds-sidebar-ready', '');
 
-        const sidebar = document.querySelector(config.sidebarSelector);
-        if (!sidebar) {
-            console.warn('[Khipu Sidebar] Sidebar not found with selector:', config.sidebarSelector);
-            return;
-        }
-
-        // Initialize header dropdown
         initHeaderDropdown(sidebar);
-
-        // Initialize nav items
         initNavItems(sidebar);
-
-        // Initialize mobile menu
-        initMobileMenu();
-
-        console.log('[Khipu Sidebar] Initialized successfully');
+        initMobileMenu(sidebar);
     }
 
-    // Export module
-    const KhipuSidebar = {
+    var KhipuSidebar = {
         init: init
     };
 
