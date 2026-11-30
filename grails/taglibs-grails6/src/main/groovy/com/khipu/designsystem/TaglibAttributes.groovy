@@ -26,8 +26,14 @@ trait TaglibAttributes {
     }
 
     String resolveOptional(Map attrs, String textAttr, String codeAttr) {
-        def text = attrs.remove(textAttr)
-        def code = attrs.remove(codeAttr)
+        resolveTextOrCode(attrs.remove(textAttr), attrs.remove(codeAttr))
+    }
+
+    /**
+     * Core of `resolveOptional`, usable directly on plain data (e.g. a `sections` list
+     * item) that isn't a Grails tag attrs map and so has nothing to `remove()`.
+     */
+    String resolveTextOrCode(Object text, Object code) {
         if (text != null && text.toString().trim()) return text.toString().encodeAsHTML()
         if (code != null && code.toString().trim()) {
             String resolvedCode = code.toString()

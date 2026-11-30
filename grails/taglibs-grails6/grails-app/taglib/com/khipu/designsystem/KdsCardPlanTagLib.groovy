@@ -19,7 +19,7 @@ class KdsCardPlanTagLib implements TaglibAttributes {
     def cardPlan = { attrs, body ->
         String name = attrs.remove('name')?.toString()
         String value = attrs.remove('value')?.toString()
-        boolean selectable = (name as boolean) && (value != null)
+        boolean selectable = name && value != null
 
         String id = attrs.remove('id')?.toString()
         if (selectable && !id) throwTagError('kds:cardPlan: falta el atributo id')
@@ -34,7 +34,7 @@ class KdsCardPlanTagLib implements TaglibAttributes {
         boolean required = boolAttr(attrs, 'required')
         boolean checkFeatures = boolAttr(attrs, 'checkFeatures')
         def featuresRaw = attrs.remove('features')
-        def features = featuresRaw instanceof Collection ? featuresRaw : (featuresRaw ? [featuresRaw] : [])
+        def features = featuresRaw instanceof Collection ? featuresRaw : []
 
         String idEsc = selectable ? id.encodeAsHTML() : null
 
