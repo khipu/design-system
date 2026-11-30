@@ -117,7 +117,7 @@ export const Default: Story = {
   <kds:feedbackCard id="feedback" submitted="\${submitted}"
                     titleCode="feedback.source.title" descriptionCode="feedback.source.description"
                     thanksTitleCode="feedback.thanks.title" thanksDescriptionCode="feedback.thanks.description"
-                    submitLabelCode="default.send">
+                    submitLabelCode="default.button.send.label">
     <mat:select name="source" bean="\${feedback}" value="\${feedback?.source}" from="\${sources}"
                 labelCode="feedback.source.label" noSelection="['': message(code: 'default.select')]"/>
   </kds:feedbackCard>
