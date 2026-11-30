@@ -70,16 +70,13 @@ export const Default: Story = {
   </div>
 </footer>
 
-<!-- GSP (payment, layouts/_materialFooter.gsp): mismo markup; sumar aria-label al nav de
-     cada columna y rel="noopener noreferrer" a los links externos -->
-<div class="kds-col-sm-12 kds-col-md-6 kds-col-lg-2">
-  <h6 class="kds-text-center"><g:message code="footer.section.products"/></h6>
-  <nav class="kds-footer-nav" aria-label="\${message(code: 'footer.section.products')}">
-    <a href="https://www.khipu.com/page/product/pagos-instantaneos" target="_blank" rel="noopener noreferrer">
-      <g:message code="footer.products.instant.payments"/>
-    </a>
-  </nav>
-</div>`,
+<!-- GSP (payment, layouts/_materialFooter.gsp) con el taglib kds (KTUF-537). columns viene
+     del controller o de un bean: [[titleCode | title, links: [[labelCode | label, href,
+     external?]]]]. Cada nav se nombra con el título de su columna; los externos llevan
+     target="_blank" rel="noopener noreferrer". El cuerpo va después de las columnas. -->
+<kds:footer columns="\${footerColumns}">
+  <p class="small kds-text-center"><g:message code="footer.copyright" args="\${[year]}"/></p>
+</kds:footer>`,
       },
     },
   },
