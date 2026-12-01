@@ -20,6 +20,15 @@ class KdsCardPlanTagLibSpec extends Specification implements TagLibUnitTest<KdsC
         thrown(GrailsTagException)
     }
 
+    void 'labelCode resolving a real bundle message with a quote does not break the attribute'() {
+        given:
+        messageSource.addMessage('plan.select.label', Locale.ENGLISH, 'Choose "your" plan')
+
+        expect:
+        applyTemplate('<kds:cardPlanGroup labelCode="plan.select.label">x</kds:cardPlanGroup>')
+            .contains('aria-label="Choose &quot;your&quot; plan"')
+    }
+
     void 'non-selectable plan: plain h3 title, no input, no ids, no --selectable class'() {
         expect:
         applyTemplate('<kds:cardPlan title="Pro" price="29.990 CLP"/>') ==

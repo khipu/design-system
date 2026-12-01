@@ -12,6 +12,23 @@ class KdsCardSelectorTagLibSpec extends Specification implements TagLibUnitTest<
             '<div class="kds-card-selector-group" role="radiogroup" aria-label="Tipo de contribuyente">x</div>'
     }
 
+    void 'labelCode resolving a real bundle message with a quote does not break the attribute'() {
+        given:
+        messageSource.addMessage('taxpayer.type.label', Locale.ENGLISH, 'Choose "your" type')
+
+        expect:
+        applyTemplate('<kds:cardSelectorGroup labelCode="taxpayer.type.label">x</kds:cardSelectorGroup>')
+            .contains('aria-label="Choose &quot;your&quot; type"')
+    }
+
+    void 'group requires a non-blank label: a blank string is treated as missing'() {
+        when:
+        applyTemplate('<kds:cardSelectorGroup label="   ">x</kds:cardSelectorGroup>')
+
+        then:
+        thrown(GrailsTagException)
+    }
+
     void 'group layout=list adds the modifier class'() {
         expect:
         applyTemplate('<kds:cardSelectorGroup label="x" layout="list">y</kds:cardSelectorGroup>') ==
@@ -121,5 +138,19 @@ class KdsCardSelectorTagLibSpec extends Specification implements TagLibUnitTest<
         then:
         GrailsTagException ex = thrown(GrailsTagException)
         ex.message.contains('id')
+    }
+
+    void 'a blank id (empty or whitespace-only) is treated as missing, not as present'() {
+        when:
+        applyTemplate('<kds:cardSelector id="" name="n" value="v" title="t"/>')
+
+        then:
+        thrown(GrailsTagException)
+
+        when:
+        applyTemplate('<kds:cardSelector id="   " name="n" value="v" title="t"/>')
+
+        then:
+        thrown(GrailsTagException)
     }
 }
