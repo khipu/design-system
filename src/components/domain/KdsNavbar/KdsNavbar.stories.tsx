@@ -56,22 +56,14 @@ export const Primary: Story = {
   </div>
 </nav>
 
-<!-- GSP (payment, layouts/_materialNavbar.gsp): mismo markup; sumar aria-expanded y
-     aria-controls a la hamburguesa -->
-<nav class="primary no-margin">
-  <div class="kds-container-center">
-    <g:if test="\${effectiveSideMenu}">
-      <button class="kds-hamburger-btn" aria-label="\${g.message(code: 'menuEntry.menu.label')}"
-              aria-expanded="false" aria-controls="material-sidebar">
-        <i class="material-symbols-outlined" aria-hidden="true">menu</i>
-      </button>
-    </g:if>
-    <a href="\${createLink(uri: '/')}" class="kds-navbar-brand">
-      <asset:image src="logo/logo-white.svg" width="80" alt="Khipu"/>
-    </a>
-    <div class="max"></div>
-  </div>
-</nav>`,
+<!-- GSP (payment, layouts/_materialNavbar.gsp) con el taglib kds (KTUF-537). Con
+     menuControls (el id de la sidebar) emite la hamburguesa con aria-expanded="false"; el
+     cuerpo son las acciones de la derecha. -->
+<kds:navbar brandHref="\${createLink(uri: '/')}"
+            brandSrc="\${assetPath(src: 'logo/logo-white.svg')}" brandAlt="Khipu"
+            menuControls="\${effectiveSideMenu ? 'material-sidebar' : null}">
+  <a class="chip" href="\${createLink(controller: 'admin')}">…</a>
+</kds:navbar>`,
       },
     },
   },

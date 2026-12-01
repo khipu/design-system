@@ -403,9 +403,22 @@ a.kds-btn.kds-btn-md {
     box-shadow: var(--kds-shadow-6);
 }
 
+/* Outlined card (KdsCard variant="outlined", kds:card variant="outlined"): same box as the
+   elevated card with a divider border instead of the shadow. KdsCard renders an <article>,
+   which BeerCSS gives its own shadow: drop it. */
+.kds-card-outlined {
+    background: var(--kds-color-background-paper);
+    border: 1px solid var(--kds-color-divider);
+    border-radius: var(--kds-radius-md);
+    padding: var(--kds-spacing-2);
+    box-shadow: none;
+    margin-block-start: 0 !important;
+}
+
 @media (max-width: 768px) {
     .kds-card-elevated,
-    .khipu-card-elevated {
+    .khipu-card-elevated,
+    .kds-card-outlined {
         padding: var(--kds-spacing-3);
         border-radius: var(--kds-radius-md);
     }
@@ -413,7 +426,8 @@ a.kds-btn.kds-btn-md {
 
 @media (max-width: 480px) {
     .kds-card-elevated,
-    .khipu-card-elevated {
+    .khipu-card-elevated,
+    .kds-card-outlined {
         padding: var(--kds-spacing-2);
     }
 }
