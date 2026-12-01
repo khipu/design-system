@@ -12,7 +12,7 @@ class KdsStatusBlockTagLibSpec extends Specification implements TagLibUnitTest<K
         )
         html.contains('class="kds-status-block"')
         html.contains('data-status="info"')
-        html.contains('<i class="material-symbols-outlined">hourglass_top</i>')
+        html.contains('<i class="material-symbols-outlined" aria-hidden="true">hourglass_top</i>')
         html.contains('<h2 class="kds-status-block-title">Esperando</h2>')
         html.contains('<p class="kds-status-block-description">Ya volvemos</p>')
     }
