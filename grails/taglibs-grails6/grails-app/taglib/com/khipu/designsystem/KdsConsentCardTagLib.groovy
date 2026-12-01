@@ -21,12 +21,9 @@ class KdsConsentCardTagLib implements TaglibAttributes {
         if (sections == null) throwTagError('kds:consentCard: falta el atributo sections')
         String subtitle = resolveOptional(attrs, 'subtitle', 'subtitleCode')
 
-        String requestsAccessCode = (attrs.remove('requestsAccessCode') ?: 'consent.requestsAccessTo').toString()
-        String requestsAccess = message(code: requestsAccessCode, default: requestsAccessCode.encodeAsHTML())
-        String acceptCode = (attrs.remove('acceptCode') ?: 'consent.accept').toString()
-        String accept = message(code: acceptCode, default: acceptCode.encodeAsHTML())
-        String rejectCode = (attrs.remove('rejectCode') ?: 'consent.reject').toString()
-        String reject = message(code: rejectCode, default: rejectCode.encodeAsHTML())
+        String requestsAccess = resolveTextOrCode(null, attrs.remove('requestsAccessCode') ?: 'consent.requestsAccessTo')
+        String accept = resolveTextOrCode(null, attrs.remove('acceptCode') ?: 'consent.accept')
+        String reject = resolveTextOrCode(null, attrs.remove('rejectCode') ?: 'consent.reject')
 
         String idEsc = id.encodeAsHTML()
         String requesterEsc = requester.encodeAsHTML()
@@ -44,12 +41,14 @@ class KdsConsentCardTagLib implements TaglibAttributes {
         out << '<div class="kds-consent-card-body">'
         sections.eachWithIndex { section, i ->
             String sectionTitle = resolveTextOrCode(section.title, section.titleCode)
+            if (sectionTitle == null) throwTagError("kds:consentCard: sección ${i} sin título")
             out << "<div class=\"kds-consent-card-section\" role=\"group\" aria-labelledby=\"${idEsc}-s${i}\">"
             out << "<div class=\"kds-consent-card-section-title\" role=\"heading\" aria-level=\"3\" id=\"${idEsc}-s${i}\">${sectionTitle}</div>"
             out << '<ul class="kds-consent-card-items">'
             (section.items ?: []).each { item ->
                 String icon = item.icon?.toString()
                 String text = resolveTextOrCode(item.text, item.code)
+                if (text == null) throwTagError('kds:consentCard: ítem sin texto')
                 out << '<li class="kds-consent-card-item">'
                 if (icon) out << "<i class=\"material-symbols-outlined\" aria-hidden=\"true\">${icon.encodeAsHTML()}</i>"
                 out << "<span>${text}</span>"

@@ -65,6 +65,16 @@ class KdsContractTagLibSpec extends Specification implements TagLibUnitTest<KdsC
         }
     }
 
+    void 'contentLabelCode resolving a real bundle message with a quote does not break the attribute'() {
+        given:
+        messageSource.addMessage('contract.label', Locale.ENGLISH, 'Read "carefully"')
+
+        expect:
+        applyTemplate(
+            '<kds:contract id="contract" name="agree" contentLabelCode="contract.label" acceptLabel="x">y</kds:contract>'
+        ).contains('aria-label="Read &quot;carefully&quot;"')
+    }
+
     void 'missing id, name, contentLabel or acceptLabel throws GrailsTagException'() {
         when:
         applyTemplate('<kds:contract id="contract" contentLabel="x" acceptLabel="y">z</kds:contract>')

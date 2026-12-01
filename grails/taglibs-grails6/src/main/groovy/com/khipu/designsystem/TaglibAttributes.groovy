@@ -5,14 +5,20 @@ package com.khipu.designsystem
  * required-attribute validation (KTUF-510/511/512/513/515). Relies on `message()` and
  * `throwTagError()` being available on the implementing taglib instance.
  *
- * `message(code:, default:)`'s return is treated as already HTML-safe by Grails: a later
- * `.encodeAsHTML()` on it is a no-op. The `default:` is escaped before the call instead.
+ * `message()`'s returned String carries a per-instance "already encoded" marker - even for
+ * a real bundle hit, not just a passed-through default - so `.encodeAsHTML()` on that exact
+ * object is a silent no-op (confirmed empirically: a registered message containing a literal
+ * `"` came through completely unescaped, breaking an attribute it was placed in). A fresh
+ * String with the same content (forced via GString interpolation, which builds a new
+ * instance) has no such marker and gets genuinely encoded. `resolveTextOrCode` relies on
+ * that: it passes the RAW `default:` to `message()` and force-encodes the final result
+ * exactly once, whichever path produced it.
  */
 trait TaglibAttributes {
 
     String requiredAttr(Map attrs, String name, String tagName) {
         def value = attrs.remove(name)
-        if (value == null) throwTagError("kds:${tagName}: falta el atributo ${name}")
+        if (value == null || !value.toString().trim()) throwTagError("kds:${tagName}: falta el atributo ${name}")
         value.toString()
     }
 
@@ -37,7 +43,8 @@ trait TaglibAttributes {
         if (text != null && text.toString().trim()) return text.toString().encodeAsHTML()
         if (code != null && code.toString().trim()) {
             String resolvedCode = code.toString()
-            return message(code: resolvedCode, default: resolvedCode.encodeAsHTML())
+            String resolved = message(code: resolvedCode, default: resolvedCode)
+            return "${resolved}".encodeAsHTML()
         }
         null
     }

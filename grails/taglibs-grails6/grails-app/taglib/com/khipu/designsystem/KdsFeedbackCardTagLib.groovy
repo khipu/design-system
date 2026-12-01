@@ -42,10 +42,9 @@ class KdsFeedbackCardTagLib implements TaglibAttributes {
         out << '</div>'
         if (!submitted) {
             out << body()
-            String submitLabelCode = (attrs.remove('submitLabelCode') ?: 'default.button.send.label').toString()
-            String submitLabel = attrs.remove('submitLabel')?.toString()
-            String resolvedSubmitLabel = (submitLabel && submitLabel.trim()) ?
-                submitLabel.encodeAsHTML() : message(code: submitLabelCode, default: submitLabelCode.encodeAsHTML())
+            String submitLabel = attrs.remove('submitLabel')
+            String submitLabelCode = attrs.remove('submitLabelCode') ?: 'default.button.send.label'
+            String resolvedSubmitLabel = resolveTextOrCode(submitLabel, submitLabelCode)
             out << "<button type=\"submit\" class=\"kds-btn kds-btn-outlined\"><span class=\"kds-btn-label\">${resolvedSubmitLabel}</span></button>"
         }
         out << '</div>'

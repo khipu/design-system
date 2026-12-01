@@ -104,6 +104,41 @@ class KdsConsentCardTagLibSpec extends Specification implements TagLibUnitTest<K
         thrown(GrailsTagException)
     }
 
+    void 'a blank id (empty or whitespace-only) is treated as missing, not as present'() {
+        when:
+        applyTemplate(
+            '<kds:consentCard id="" requester="Khipu" resource="X" sections="${sections}"/>',
+            [sections: SECTIONS]
+        )
+
+        then:
+        thrown(GrailsTagException)
+    }
+
+    void 'a section without title/titleCode throws instead of printing null'() {
+        when:
+        applyTemplate(
+            '<kds:consentCard id="consent" requester="Khipu" resource="X" sections="${sections}"/>',
+            [sections: [[items: [[text: 'x']]]]]
+        )
+
+        then:
+        GrailsTagException ex = thrown(GrailsTagException)
+        ex.message.contains('sección')
+    }
+
+    void 'an item without text/code throws instead of printing null'() {
+        when:
+        applyTemplate(
+            '<kds:consentCard id="consent" requester="Khipu" resource="X" sections="${sections}"/>',
+            [sections: [[title: 'S', items: [[icon: 'info']]]]]
+        )
+
+        then:
+        GrailsTagException ex = thrown(GrailsTagException)
+        ex.message.contains('ítem')
+    }
+
     void 'escapes script payloads in id, requester, resource, subtitle, section title/text and icon'() {
         given:
         def payload = '<script>alert(1)</script>'
