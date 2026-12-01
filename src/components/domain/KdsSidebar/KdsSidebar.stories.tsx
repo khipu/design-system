@@ -78,13 +78,18 @@ export const Default: Story = {
     </button>
   </div>
   <div class="kds-sidebar-header">
-    <i class="material-symbols-outlined kds-sidebar-icon" aria-hidden="true">settings</i>
-    <div class="kds-sidebar-header-text">
-      <div class="kds-sidebar-title">Configurar</div>
-      <div class="kds-sidebar-subtitle">ana.perez@correo.cl</div>
-    </div>
-    <i class="material-symbols-outlined kds-sidebar-dropdown-icon" aria-hidden="true">expand_more</i>
-    <div class="kds-sidebar-header-dropdown surface elevate border small-round">
+    <!-- Con menú: el encabezado es un botón (teclado, aria-expanded); los links van al lado,
+         nunca dentro del botón. Sin menú: el ícono y el texto directo, sin botón. -->
+    <button type="button" class="kds-sidebar-header-toggle" aria-haspopup="true"
+            aria-expanded="false" aria-controls="material-sidebar-menu">
+      <i class="material-symbols-outlined kds-sidebar-icon" aria-hidden="true">settings</i>
+      <div class="kds-sidebar-header-text">
+        <div class="kds-sidebar-title">Configurar</div>
+        <div class="kds-sidebar-subtitle">ana.perez@correo.cl</div>
+      </div>
+      <i class="material-symbols-outlined kds-sidebar-dropdown-icon" aria-hidden="true">expand_more</i>
+    </button>
+    <div id="material-sidebar-menu" class="kds-sidebar-header-dropdown surface elevate border small-round">
       <a href="/logout" class="kds-sidebar-nav-item">…</a>
     </div>
   </div>
@@ -97,19 +102,24 @@ export const Default: Story = {
       <i class="material-symbols-outlined" aria-hidden="true">list</i>
       <span>Cuentas de cobro</span>
     </a>
+    <a href="https://docs.khipu.com" class="kds-sidebar-nav-item" target="_blank" rel="noopener noreferrer">
+      <i class="material-symbols-outlined" aria-hidden="true">code</i>
+      <span>Documentación</span>
+    </a>
   </nav>
 </aside>
 
-<!-- GSP (payment, layouts/_materialSidebar.gsp): ya genera este markup con
-     mat:sidebarHeader + mat:sidebarNav; KhipuSidebar (en khipu-beercss.js) maneja el
-     dropdown, el ítem activo y la hamburguesa -->
-<aside class="kds-sidebar" id="material-sidebar">
-  <div class="kds-sidebar-mobile-header">…</div>
-  <mat:sidebarHeader sideMenu="\${effectiveSideMenu}"/>
-  <nav class="kds-sidebar-nav" aria-label="\${message(code: 'menu.label')}">
-    <mat:sidebarNav menu="\${effectiveSideMenu}"/>
-  </nav>
-</aside>`,
+<!-- GSP con el taglib kds (KTUF-537). items viene del controller:
+     [[labelCode | label, href, icon?, active?, external?], …]. El cuerpo del tag es el menú
+     del encabezado (links); sin cuerpo, el encabezado no es un botón. khipu-beercss.js
+     (KhipuSidebar) maneja el menú, el ítem activo y el drawer móvil. -->
+<kds:sidebar id="material-sidebar" titleCode="menuEntry.configure.label" subtitle="\${user.email}"
+             icon="settings" items="\${sideMenuItems}" navLabelCode="menu.label">
+  <a href="\${createLink(controller: 'logout')}" class="kds-sidebar-nav-item">
+    <i class="material-symbols-outlined" aria-hidden="true">logout</i>
+    <span><g:message code="menuEntry.logout.label"/></span>
+  </a>
+</kds:sidebar>`,
       },
     },
   },
@@ -121,6 +131,33 @@ export const Default: Story = {
  */
 export const PanelLayout: Story = {
   name: 'Panel completo (navbar + sidebar + footer)',
+  parameters: {
+    docs: {
+      source: {
+        language: 'html',
+        type: 'code',
+        code: `<!-- GSP (payment, layouts/material.gsp) con el taglib kds (KTUF-537). La hamburguesa
+     apunta al id de la sidebar (menuControls); KhipuSidebar sincroniza aria-expanded, el
+     foco y el inert del drawer. Sin sesión: kds:navbar variant="surface", sin menuControls
+     ni sidebar. -->
+<kds:navbar brandHref="\${createLink(uri: '/')}"
+            brandSrc="\${assetPath(src: 'logo/logo-white.svg')}" brandAlt="Khipu"
+            menuControls="\${effectiveSideMenu ? 'material-sidebar' : null}"/>
+<div class="kds-page-layout">
+  <g:if test="\${effectiveSideMenu}">
+    <kds:sidebar id="material-sidebar" titleCode="menuEntry.configure.label"
+                 subtitle="\${user.email}" icon="settings" items="\${sideMenuItems}"/>
+  </g:if>
+  <main class="kds-main-content">
+    <g:layoutBody/>
+  </main>
+</div>
+<kds:footer columns="\${footerColumns}">
+  <p class="small kds-text-center"><g:message code="footer.copyright" args="\${[year]}"/></p>
+</kds:footer>`,
+      },
+    },
+  },
   render: function PanelLayoutStory() {
     const [open, setOpen] = useState(false);
     return (

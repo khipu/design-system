@@ -301,7 +301,29 @@ export const HtmlMarkup: Story = {
         code: `<article class="kds-card-elevated">
   <h3 class="kds-card-title">Datos del pago</h3>
   <p>Contenido de la card con texto descriptivo.</p>
-</article>`,
+</article>
+
+<!-- Con secciones -->
+<article class="kds-card-elevated" aria-labelledby="pago-title">
+  <div class="kds-card-header"><h3 id="pago-title">Datos del pago</h3></div>
+  <div class="kds-card-body">…</div>
+  <div class="kds-card-footer"><button type="button" class="kds-btn kds-btn-primary">…</button></div>
+</article>
+
+<!-- GSP con el taglib kds (KTUF-537). Sin formulario: kds:card (article por defecto,
+     tag="section|div" si corresponde). Pantalla del flujo de pago: action="true" →
+     kds-card-elevated--action, flushTop="true" → --flush-top. -->
+<kds:card id="pago" aria-labelledby="pago-title">
+  <kds:cardHeader><h3 id="pago-title"><g:message code="payment.data.title"/></h3></kds:cardHeader>
+  <kds:cardBody>…</kds:cardBody>
+  <kds:cardFooter><kds:button type="primary">…</kds:button></kds:cardFooter>
+</kds:card>
+
+<!-- Con formulario: el g:form ES la tarjeta (aporta action, método y token; no se anidan
+     elementos). No usar kds:card alrededor ni dentro de un g:form que ya es tarjeta. -->
+<g:form action="save" useToken="true" class="kds-card-elevated kds-flex kds-flex-col kds-gap-2">
+  …
+</g:form>`,
       },
     },
   },
