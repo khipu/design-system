@@ -1,0 +1,43 @@
+// Publishes dist/css-only/khipu-css-only.css (built by `npm run build` / `npm run css-only:build`
+// at the repo root, KTUF-556) as a raw Maven artifact, same pattern khipu-more-core uses to
+// publish its OpenAPI contract as a plain YAML artifact: no jar, no Java sources here, just the
+// built CSS file attached to a publication. Non-Node consumers without a Gradle-aware JS tooling
+// chain (khipu-more-core, payment) depend on this instead of the npm package.
+plugins {
+    id 'maven-publish'
+}
+
+group = 'com.khipu.design-system'
+version = project.findProperty('cssOnlyVersion') ?: '0.0.0-local'
+
+def cssOnlyFile = file("${projectDir}/../dist/css-only/khipu-css-only.css")
+
+publishing {
+    publications {
+        cssOnly(MavenPublication) {
+            artifactId = 'khipu-css-only'
+            artifact(cssOnlyFile) {
+                extension = 'css'
+            }
+        }
+    }
+    repositories {
+        mavenLocal()
+        maven {
+            name = 'khipuNexus'
+            url = 'https://dev.khipu.com/nexus/content/repositories/design-system'
+            credentials {
+                username = project.findProperty('khipuRepoUsername') ?: ''
+                password = project.findProperty('khipuRepoPassword') ?: ''
+            }
+        }
+    }
+}
+
+tasks.withType(PublishToMavenRepository).configureEach {
+    doFirst {
+        if (!cssOnlyFile.exists()) {
+            throw new GradleException("${cssOnlyFile} is missing - run 'npm run build' at the repo root first")
+        }
+    }
+}

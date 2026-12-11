@@ -8200,6 +8200,7 @@ button.kds-btn-success::after {
     pointer-events: none;
 }
 
+/* css-only:start ButtonStack */
 /* -- Button stack (vertical button group) -- */
 .kds-btn-stack {
     display: flex;
@@ -8207,6 +8208,7 @@ button.kds-btn-success::after {
     gap: var(--kds-spacing-1-25);
     margin-top: var(--kds-spacing-2);
 }
+/* css-only:end ButtonStack */
 
 /* -- Bank list (bank row container) -- */
 .kds-bank-list {
@@ -8776,6 +8778,7 @@ svg[fill='none'] {
    asi que la variable que el widget setea en body nunca llegaria a la etapa. Los
    otros usos de muted (tabs, bloque de codigo, hover del FAB) no se tocan: son
    superficies de componentes, no el fondo de la pantalla. */
+/* css-only:start PaymentStage */
 .kds-payment-stage {
     min-height: 100vh;
     display: flex;
@@ -8792,6 +8795,7 @@ svg[fill='none'] {
     flex-direction: column;
     gap: var(--kds-spacing-3);
 }
+/* css-only:end PaymentStage */
 
 /* Mobile: Cards full-width with rounded corners */
 @media (max-width: 767px) {
@@ -8908,6 +8912,7 @@ svg[fill='none'] {
 
 }
 
+/* css-only:start PaymentStage */
 /* Screen transitions (multi-step flows) */
 .kds-screen {
     display: none;
@@ -8922,6 +8927,7 @@ svg[fill='none'] {
     from { opacity: 0; }
     to   { opacity: 1; }
 }
+/* css-only:end PaymentStage */
 
 /* ================================================================
    PROTOTYPE NAVIGATION & TWEAKS

@@ -29,6 +29,8 @@
       "require": "./dist/tokens/index.js"
     },
     "./css": "./dist/tokens/css-variables.css",
+    "./css-only": "./dist/css-only/khipu-css-only.css",
+    "./css-only/min": "./dist/css-only/khipu-css-only.min.css",
     "./beercss": {
       "style": "./dist/beercss/khipu-beercss.min.css",
       "default": "./dist/beercss/khipu-beercss.min.js"
