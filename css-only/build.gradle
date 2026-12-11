@@ -11,6 +11,7 @@ group = 'com.khipu.design-system'
 version = project.findProperty('cssOnlyVersion') ?: '0.0.0-local'
 
 def cssOnlyFile = file("${projectDir}/../dist/css-only/khipu-css-only.css")
+def cssOnlyMinFile = file("${projectDir}/../dist/css-only/khipu-css-only.min.css")
 
 publishing {
     publications {
@@ -18,6 +19,10 @@ publishing {
             artifactId = 'khipu-css-only'
             artifact(cssOnlyFile) {
                 extension = 'css'
+            }
+            artifact(cssOnlyMinFile) {
+                extension = 'css'
+                classifier = 'min'
             }
         }
     }
@@ -36,8 +41,10 @@ publishing {
 
 tasks.withType(PublishToMavenRepository).configureEach {
     doFirst {
-        if (!cssOnlyFile.exists()) {
-            throw new GradleException("${cssOnlyFile} is missing - run 'npm run build' at the repo root first")
+        [cssOnlyFile, cssOnlyMinFile].each {
+            if (!it.exists()) {
+                throw new GradleException("${it} is missing - run 'npm run build' at the repo root first")
+            }
         }
     }
 }

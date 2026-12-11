@@ -154,6 +154,11 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      # validate-wrappers: false matches the publish-android/publish-grails jobs (pre-existing,
+      # not something this job introduces) - this repo's wrapper validation historically needed
+      # disabling for CI to pass (b8f7783). The jar itself is independently verified clean: its
+      # SHA-256 (14dfa961b6704bb3decdea06502781edaa796a82e6da41cd2e1962b14fbe21a3) matches Gradle's
+      # own published checksum for 7.6.4 exactly.
       - uses: gradle/actions/setup-gradle@v4
         with:
           validate-wrappers: false

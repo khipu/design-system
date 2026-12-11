@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { extractMarkedBlocks, assertSelfContained } from './build-css-only.js';
+import { extractMarkedBlocks, assertSelfContained, stripKnownImports } from './build-css-only.js';
 
 describe('extractMarkedBlocks', () => {
     it('extracts a single marked block in order', () => {
@@ -83,6 +83,44 @@ describe('extractMarkedBlocks', () => {
 
         expect(extracted).not.toMatch(/\.kds-alert-close\s+i\s*\{/);
         expect(extracted).not.toMatch(/\.kds-status-block-icon\s+i\s*\{/);
+    });
+
+    it('never ships .kds-card-outlined without its own base rule (it has none marked, out of scope)', () => {
+        const componentsCSS = fs.readFileSync(
+            path.join(__dirname, '../customizations/khipu-components.css'),
+            'utf8',
+        );
+        const extracted = extractMarkedBlocks(componentsCSS)
+            .map((b) => b.css)
+            .join('\n');
+
+        expect(extracted).not.toMatch(/kds-card-outlined/);
+    });
+});
+
+describe('stripKnownImports', () => {
+    it('strips the external Google Fonts import', () => {
+        const css = "@import url('https://fonts.googleapis.com/css2?family=Public+Sans');\n.foo {}";
+        expect(stripKnownImports(css, 'test.css')).toBe('.foo {}');
+    });
+
+    it('strips a local self-reference to css-variables.css', () => {
+        const css = "@import url('../../tokens/css-variables.css');\n.foo {}";
+        expect(stripKnownImports(css, 'test.css')).toBe('.foo {}');
+    });
+
+    it('throws on an unexpected external import instead of silently dropping it', () => {
+        const css = "@import url('https://cdn.example.com/other.css');\n.foo {}";
+        expect(() => stripKnownImports(css, 'test.css')).toThrow(/Unexpected @import in test\.css/);
+    });
+
+    it('throws on an unexpected local import instead of silently dropping it', () => {
+        const css = "@import url('./some-other-partial.css');\n.foo {}";
+        expect(() => stripKnownImports(css, 'test.css')).toThrow(/Unexpected @import in test\.css/);
+    });
+
+    it('leaves CSS with no @import untouched', () => {
+        expect(stripKnownImports('.foo { color: red; }', 'test.css')).toBe('.foo { color: red; }');
     });
 });
 

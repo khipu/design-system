@@ -88,6 +88,25 @@ function extractMarkedBlocks(componentsCSS) {
 }
 
 /**
+ * Strip only the two @import forms this bundle knows how to handle safely: the external
+ * Google Fonts import in css-variables.css (css-only never loads a font - its rules read
+ * the variables directly) and khipu-tokens.css's local self-reference to css-variables.css
+ * (redundant here, since build() concatenates both files directly). Anything else throws
+ * instead of silently vanishing before assertSelfContained ever sees it.
+ */
+function stripKnownImports(css, label) {
+    return css.replace(/@import\s+url\(\s*['"]?([^'")]+)['"]?\s*\)\s*;?\s*/gi, (full, target) => {
+        const isExternal = /^(https?:)?\/\//i.test(target);
+        const isGoogleFonts = /fonts\.googleapis\.com/i.test(target);
+        const isLocalSelfReference = !isExternal && /css-variables\.css$/i.test(target);
+        if ((isExternal && isGoogleFonts) || isLocalSelfReference) {
+            return '';
+        }
+        throw new Error(`Unexpected @import in ${label}: ${full.trim()}`);
+    });
+}
+
+/**
  * Fail loudly if the result still drags in something external: that defeats
  * the entire point of this bundle (self-contained, no Referer leak).
  */
@@ -114,8 +133,14 @@ async function build() {
         process.exit(1);
     }
 
-    const tokensCSS = readFile(TOKENS_CSS_PATH).replace(/@import\s+url\([^)]+\);?\s*/g, '');
-    const khipuTokens = readFile(KHIPU_TOKENS_PATH).replace(/@import\s+url\([^)]+\);?\s*/g, '');
+    let tokensCSS, khipuTokens;
+    try {
+        tokensCSS = stripKnownImports(readFile(TOKENS_CSS_PATH), 'css-variables.css');
+        khipuTokens = stripKnownImports(readFile(KHIPU_TOKENS_PATH), 'khipu-tokens.css');
+    } catch (error) {
+        console.error(`❌ ${error.message}`);
+        process.exit(1);
+    }
     const khipuComponents = readFile(KHIPU_COMPONENTS_PATH);
 
     let blocks;
@@ -177,4 +202,4 @@ if (require.main === module) {
     build();
 }
 
-module.exports = { build, extractMarkedBlocks, assertSelfContained };
+module.exports = { build, extractMarkedBlocks, assertSelfContained, stripKnownImports };
