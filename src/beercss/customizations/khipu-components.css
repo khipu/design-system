@@ -417,6 +417,7 @@ a.kds-btn.kds-btn-md {
     margin-block-start: 0 !important;
 }
 
+/* css-only:start CardElevated */
 @media (max-width: 768px) {
     .kds-card-elevated,
     .khipu-card-elevated,
@@ -433,6 +434,7 @@ a.kds-btn.kds-btn-md {
         padding: var(--kds-spacing-2);
     }
 }
+/* css-only:end CardElevated */
 
 /* Selection card.
    IMPORTANTE: este componente se renderiza como `<button>`. BeerCSS aplica al
@@ -7872,6 +7874,14 @@ div.kds-invoice-header,
 [data-theme="dark"] .kds-share-copy {
     color: var(--kds-color-text-primary);
 }
+
+/* css-only:start KeyValue */
+/* Same declaration as the shared dark-mode rule above, scoped to just .kds-kv dd:
+   the other three classes it shares that rule with are out of css-only's scope. */
+[data-theme="dark"] .kds-kv dd {
+    color: var(--kds-color-text-primary);
+}
+/* css-only:end KeyValue */
 
 /* -- Summary panel --
    Recuadro de datos del pago en pantallas de resultado: contenido en columna

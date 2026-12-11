@@ -32,6 +32,8 @@ const KHIPU_TOKENS_PATH = path.join(CUSTOMIZATIONS_DIR, 'khipu-tokens.css');
 const KHIPU_COMPONENTS_PATH = path.join(CUSTOMIZATIONS_DIR, 'khipu-components.css');
 
 const MARKER_PATTERN = /\/\*\s*css-only:start\s+([\w-]+)\s*\*\/([\s\S]*?)\/\*\s*css-only:end\s+\1\s*\*\//g;
+const START_MARKER_PATTERN = /\/\*\s*css-only:start\s+[\w-]+\s*\*\//g;
+const END_MARKER_PATTERN = /\/\*\s*css-only:end\s+[\w-]+\s*\*\//g;
 
 function ensureDir(dir) {
     if (!fs.existsSync(dir)) {
@@ -60,16 +62,27 @@ function writeFile(filePath, content) {
 
 /**
  * Pull every `css-only:start NAME ... css-only:end NAME` block out of
- * khipu-components.css, in the order they appear in the file.
+ * khipu-components.css, in the order they appear in the file. A start/end
+ * pair with mismatched names (a typo) drops its block silently from
+ * MARKER_PATTERN's match count alone, so the raw start/end counts are
+ * compared against it too.
  */
 function extractMarkedBlocks(componentsCSS) {
     const blocks = [];
     for (const match of componentsCSS.matchAll(MARKER_PATTERN)) {
         blocks.push({ name: match[1], css: match[2].trim() });
     }
+
+    const startCount = [...componentsCSS.matchAll(START_MARKER_PATTERN)].length;
+    const endCount = [...componentsCSS.matchAll(END_MARKER_PATTERN)].length;
+    if (startCount !== endCount || startCount !== blocks.length) {
+        throw new Error(
+            `Unbalanced css-only markers: ${startCount} start, ${endCount} end, ${blocks.length} matched pair(s)`,
+        );
+    }
+
     if (blocks.length === 0) {
-        console.error('❌ No css-only:start/end markers found in khipu-components.css');
-        process.exit(1);
+        throw new Error('No css-only:start/end markers found in khipu-components.css');
     }
     return blocks;
 }
@@ -86,8 +99,7 @@ function assertSelfContained(css) {
         if (/^(https?:)?\/\//i.test(match[1])) offenders.push(`url(${match[1]})`);
     }
     if (offenders.length > 0) {
-        console.error('❌ css-only bundle is not self-contained:', offenders.join(', '));
-        process.exit(1);
+        throw new Error(`css-only bundle is not self-contained: ${offenders.join(', ')}`);
     }
 }
 
@@ -106,7 +118,13 @@ async function build() {
     const khipuTokens = readFile(KHIPU_TOKENS_PATH).replace(/@import\s+url\([^)]+\);?\s*/g, '');
     const khipuComponents = readFile(KHIPU_COMPONENTS_PATH);
 
-    const blocks = extractMarkedBlocks(khipuComponents);
+    let blocks;
+    try {
+        blocks = extractMarkedBlocks(khipuComponents);
+    } catch (error) {
+        console.error(`❌ ${error.message}`);
+        process.exit(1);
+    }
     console.log(`\n📦 Extracted ${blocks.length} CSS-only block(s): ${blocks.map((b) => b.name).join(', ')}`);
 
     const combinedCSS = `/* Khipu CSS-only Bundle - no BeerCSS, no external font, fully self-contained */\n\n` +
@@ -114,7 +132,12 @@ async function build() {
         `/* Khipu token aliases */\n${khipuTokens}\n\n` +
         blocks.map((b) => `/* ${b.name} */\n${b.css}\n`).join('\n');
 
-    assertSelfContained(combinedCSS);
+    try {
+        assertSelfContained(combinedCSS);
+    } catch (error) {
+        console.error(`❌ ${error.message}`);
+        process.exit(1);
+    }
 
     const cssPath = path.join(OUTPUT_DIR, 'khipu-css-only.css');
     writeFile(cssPath, combinedCSS);
@@ -124,7 +147,12 @@ async function build() {
         preset: ['default', { discardComments: { removeAll: true } }],
     })]).process(combinedCSS, { from: undefined });
 
-    assertSelfContained(minifiedResult.css);
+    try {
+        assertSelfContained(minifiedResult.css);
+    } catch (error) {
+        console.error(`❌ ${error.message}`);
+        process.exit(1);
+    }
     const minCSSPath = path.join(OUTPUT_DIR, 'khipu-css-only.min.css');
     writeFile(minCSSPath, minifiedResult.css);
 
