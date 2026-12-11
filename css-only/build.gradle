@@ -44,7 +44,10 @@ tasks.withType(PublishToMavenRepository).configureEach {
         // Scoped to khipuNexus, not mavenLocal: a local test publish with no version set is
         // harmless, but publishing the '0.0.0-local' placeholder to Nexus for real would
         // overwrite that coordinate - this is the one property a real `publish` must not default.
-        if (repository.name == 'khipuNexus' && !project.hasProperty('cssOnlyVersion')) {
+        // Checks the resolved version itself, not hasProperty('cssOnlyVersion'): an empty value
+        // (e.g. a tag that's just "v") still makes hasProperty true, and Groovy's ?: treats ''
+        // as falsy, so version falls back to '0.0.0-local' anyway - hasProperty alone misses that.
+        if (repository.name == 'khipuNexus' && version == '0.0.0-local') {
             throw new GradleException(
                 "cssOnlyVersion is not set - publishing to Nexus would use the '0.0.0-local' " +
                 "placeholder version. Pass -PcssOnlyVersion=<version>."
