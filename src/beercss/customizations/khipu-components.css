@@ -3764,12 +3764,17 @@ footer > .kds-container-center {
 .kds-alert-close:hover {
     background: rgba(0, 0, 0, 0.06);
 }
+/* css-only:end Alert */
 
+/* Material Symbols ligature sizing: left out of css-only on purpose (that bundle never
+   loads the webfont, so an <i> here would show its literal text instead of a glyph —
+   a css-only consumer brings its own icon markup, same as khipu-more-core's inline SVGs). */
 .kds-alert-close i {
     font-size: 18px;
     line-height: 1;
 }
 
+/* css-only:start Alert */
 /* Lists inside alerts */
 .kds-alert ul {
     padding-left: var(--kds-spacing-2);
@@ -6456,12 +6461,16 @@ button.kds-fab:active:not(:disabled) {
     display: grid;
     place-items: center;
 }
+/* css-only:end StatusBlock */
 
+/* Material Symbols ligature sizing: left out of css-only on purpose, see the note by
+   .kds-alert-close i above. */
 .kds-status-block-icon i {
     font-size: var(--kds-font-size-4xl);
     font-weight: var(--kds-font-weight-bold);
 }
 
+/* css-only:start StatusBlock */
 .kds-status-block-title {
     font-size: var(--kds-font-size-xl);
     font-weight: var(--kds-font-weight-semibold);
@@ -6558,11 +6567,15 @@ button.kds-fab:active:not(:disabled) {
     margin: 0;
     flex-shrink: 0;
 }
+/* css-only:end StatusBlock */
 
+/* Material Symbols ligature sizing: left out of css-only on purpose, see the note by
+   .kds-alert-close i above. */
 .kds-status-block.inline .kds-status-block-icon i {
     font-size: var(--kds-font-size-xl);
 }
 
+/* css-only:start StatusBlock */
 /* Inline without description: the title is the only thing next to the icon. Its
    margin-bottom (spacing-1, which separates it from the description in the centered
    variant) made the column taller, so align-items:center left the text ~4px above the

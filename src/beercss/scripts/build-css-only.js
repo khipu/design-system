@@ -80,10 +80,10 @@ function extractMarkedBlocks(componentsCSS) {
  */
 function assertSelfContained(css) {
     const offenders = [];
-    if (/@import/.test(css)) offenders.push('@import');
-    if (/@font-face/.test(css)) offenders.push('@font-face');
-    for (const match of css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/g)) {
-        if (/^(https?:)?\/\//.test(match[1])) offenders.push(`url(${match[1]})`);
+    if (/@import/i.test(css)) offenders.push('@import');
+    if (/@font-face/i.test(css)) offenders.push('@font-face');
+    for (const match of css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)/gi)) {
+        if (/^(https?:)?\/\//i.test(match[1])) offenders.push(`url(${match[1]})`);
     }
     if (offenders.length > 0) {
         console.error('❌ css-only bundle is not self-contained:', offenders.join(', '));
