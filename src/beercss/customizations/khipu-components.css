@@ -387,6 +387,7 @@ a.kds-btn.kds-btn-md {
    Card Components (Material Design 3)
    ======================================== */
 
+/* css-only:start CardElevated */
 /* Base elevated card */
 .kds-card-elevated,
 .khipu-card-elevated {
@@ -402,6 +403,7 @@ a.kds-btn.kds-btn-md {
 .khipu-card-elevated:hover {
     box-shadow: var(--kds-shadow-6);
 }
+/* css-only:end CardElevated */
 
 /* Outlined card (KdsCard variant="outlined", kds:card variant="outlined"): same box as the
    elevated card with a divider border instead of the shadow. KdsCard renders an <article>,
@@ -3619,6 +3621,7 @@ footer > .kds-container-center {
    ALERTS - Información contextual
    ======================================== */
 
+/* css-only:start Alert */
 /* Base alert structure */
 .kds-alert {
     display: flex;
@@ -3782,6 +3785,7 @@ footer > .kds-container-center {
 .kds-alert a:hover {
     text-decoration: none;
 }
+/* css-only:end Alert */
 
 
 /* Modal actions (buttons at bottom) */
@@ -6120,6 +6124,7 @@ button.kds-fab:active:not(:disabled) {
    Trust badge footer for payment flows
    ======================================== */
 
+/* css-only:start SecureFooter */
 .kds-secure-footer {
     display: flex;
     align-items: center;
@@ -6225,6 +6230,7 @@ button.kds-fab:active:not(:disabled) {
 .kds-secure-footer-code {
     color: var(--kds-color-text-hint);
 }
+/* css-only:end SecureFooter */
 
 /* ========================================
    11 - EXPAND TOGGLE (.kds-expand-toggle + .kds-expand-panel)
@@ -6422,6 +6428,7 @@ button.kds-fab:active:not(:disabled) {
    Status header with icon + title for result screens
    ======================================== */
 
+/* css-only:start StatusBlock */
 .kds-status-block {
     text-align: center;
     /* Padding vertical estándar: spacing-2 (16px), el mismo rhythm inter-elementos
@@ -6622,6 +6629,7 @@ button.kds-fab:active:not(:disabled) {
 @keyframes kds-spin {
     to { transform: rotate(360deg); }
 }
+/* css-only:end StatusBlock */
 
 /* Dots loader: three dots pulsing in sequence, for an in-progress status inline with
    text. Color follows currentColor so the consumer sets it with a color utility. */
@@ -7809,6 +7817,7 @@ div.kds-invoice-header,
     font-weight: var(--kds-font-weight-semibold);
 }
 
+/* css-only:start KeyValue */
 /* -- Key-Value Grid -- */
 .kds-kv {
     display: grid;
@@ -7838,6 +7847,7 @@ div.kds-invoice-header,
     overflow: hidden;
     text-overflow: ellipsis;
 }
+/* css-only:end KeyValue */
 
 /* Dark: these primary-content texts use absolute gray-800/900 (near-black in
    both modes) — switch to the adaptive text token so they read on dark cards.
