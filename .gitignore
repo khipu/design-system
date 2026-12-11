@@ -60,5 +60,9 @@ grails/bin/
 grails/.gradle/
 grails/build/
 grails/target/.claude/
+
+# css-only Maven publish (KTUF-556)
+css-only/.gradle/
+
 .worktrees
 .claude/

@@ -387,6 +387,7 @@ a.kds-btn.kds-btn-md {
    Card Components (Material Design 3)
    ======================================== */
 
+/* css-only:start CardElevated */
 /* Base elevated card */
 .kds-card-elevated,
 .khipu-card-elevated {
@@ -402,6 +403,7 @@ a.kds-btn.kds-btn-md {
 .khipu-card-elevated:hover {
     box-shadow: var(--kds-shadow-6);
 }
+/* css-only:end CardElevated */
 
 /* Outlined card (KdsCard variant="outlined", kds:card variant="outlined"): same box as the
    elevated card with a divider border instead of the shadow. KdsCard renders an <article>,
@@ -415,10 +417,10 @@ a.kds-btn.kds-btn-md {
     margin-block-start: 0 !important;
 }
 
+/* css-only:start CardElevated */
 @media (max-width: 768px) {
     .kds-card-elevated,
-    .khipu-card-elevated,
-    .kds-card-outlined {
+    .khipu-card-elevated {
         padding: var(--kds-spacing-3);
         border-radius: var(--kds-radius-md);
     }
@@ -426,7 +428,23 @@ a.kds-btn.kds-btn-md {
 
 @media (max-width: 480px) {
     .kds-card-elevated,
-    .khipu-card-elevated,
+    .khipu-card-elevated {
+        padding: var(--kds-spacing-2);
+    }
+}
+/* css-only:end CardElevated */
+
+/* Same two rules as above, split out for .kds-card-outlined: it has no css-only base rule
+   (out of scope), so leaving it in the marked block above would ship a partial, baseless
+   override to css-only consumers. */
+@media (max-width: 768px) {
+    .kds-card-outlined {
+        padding: var(--kds-spacing-3);
+        border-radius: var(--kds-radius-md);
+    }
+}
+
+@media (max-width: 480px) {
     .kds-card-outlined {
         padding: var(--kds-spacing-2);
     }
@@ -3619,6 +3637,7 @@ footer > .kds-container-center {
    ALERTS - Información contextual
    ======================================== */
 
+/* css-only:start Alert */
 /* Base alert structure */
 .kds-alert {
     display: flex;
@@ -3761,12 +3780,17 @@ footer > .kds-container-center {
 .kds-alert-close:hover {
     background: rgba(0, 0, 0, 0.06);
 }
+/* css-only:end Alert */
 
+/* Material Symbols ligature sizing: left out of css-only on purpose (that bundle never
+   loads the webfont, so an <i> here would show its literal text instead of a glyph —
+   a css-only consumer brings its own icon markup, same as khipu-more-core's inline SVGs). */
 .kds-alert-close i {
     font-size: 18px;
     line-height: 1;
 }
 
+/* css-only:start Alert */
 /* Lists inside alerts */
 .kds-alert ul {
     padding-left: var(--kds-spacing-2);
@@ -3782,6 +3806,7 @@ footer > .kds-container-center {
 .kds-alert a:hover {
     text-decoration: none;
 }
+/* css-only:end Alert */
 
 
 /* Modal actions (buttons at bottom) */
@@ -6120,6 +6145,7 @@ button.kds-fab:active:not(:disabled) {
    Trust badge footer for payment flows
    ======================================== */
 
+/* css-only:start SecureFooter */
 .kds-secure-footer {
     display: flex;
     align-items: center;
@@ -6225,6 +6251,7 @@ button.kds-fab:active:not(:disabled) {
 .kds-secure-footer-code {
     color: var(--kds-color-text-hint);
 }
+/* css-only:end SecureFooter */
 
 /* ========================================
    11 - EXPAND TOGGLE (.kds-expand-toggle + .kds-expand-panel)
@@ -6422,6 +6449,7 @@ button.kds-fab:active:not(:disabled) {
    Status header with icon + title for result screens
    ======================================== */
 
+/* css-only:start StatusBlock */
 .kds-status-block {
     text-align: center;
     /* Padding vertical estándar: spacing-2 (16px), el mismo rhythm inter-elementos
@@ -6449,12 +6477,16 @@ button.kds-fab:active:not(:disabled) {
     display: grid;
     place-items: center;
 }
+/* css-only:end StatusBlock */
 
+/* Material Symbols ligature sizing: left out of css-only on purpose, see the note by
+   .kds-alert-close i above. */
 .kds-status-block-icon i {
     font-size: var(--kds-font-size-4xl);
     font-weight: var(--kds-font-weight-bold);
 }
 
+/* css-only:start StatusBlock */
 .kds-status-block-title {
     font-size: var(--kds-font-size-xl);
     font-weight: var(--kds-font-weight-semibold);
@@ -6551,11 +6583,15 @@ button.kds-fab:active:not(:disabled) {
     margin: 0;
     flex-shrink: 0;
 }
+/* css-only:end StatusBlock */
 
+/* Material Symbols ligature sizing: left out of css-only on purpose, see the note by
+   .kds-alert-close i above. */
 .kds-status-block.inline .kds-status-block-icon i {
     font-size: var(--kds-font-size-xl);
 }
 
+/* css-only:start StatusBlock */
 /* Inline without description: the title is the only thing next to the icon. Its
    margin-bottom (spacing-1, which separates it from the description in the centered
    variant) made the column taller, so align-items:center left the text ~4px above the
@@ -6622,6 +6658,7 @@ button.kds-fab:active:not(:disabled) {
 @keyframes kds-spin {
     to { transform: rotate(360deg); }
 }
+/* css-only:end StatusBlock */
 
 /* Dots loader: three dots pulsing in sequence, for an in-progress status inline with
    text. Color follows currentColor so the consumer sets it with a color utility. */
@@ -7809,6 +7846,7 @@ div.kds-invoice-header,
     font-weight: var(--kds-font-weight-semibold);
 }
 
+/* css-only:start KeyValue */
 /* -- Key-Value Grid -- */
 .kds-kv {
     display: grid;
@@ -7838,6 +7876,7 @@ div.kds-invoice-header,
     overflow: hidden;
     text-overflow: ellipsis;
 }
+/* css-only:end KeyValue */
 
 /* Dark: these primary-content texts use absolute gray-800/900 (near-black in
    both modes) — switch to the adaptive text token so they read on dark cards.
@@ -7849,6 +7888,14 @@ div.kds-invoice-header,
 [data-theme="dark"] .kds-share-copy {
     color: var(--kds-color-text-primary);
 }
+
+/* css-only:start KeyValue */
+/* Same declaration as the shared dark-mode rule above, scoped to just .kds-kv dd:
+   the other three classes it shares that rule with are out of css-only's scope. */
+[data-theme="dark"] .kds-kv dd {
+    color: var(--kds-color-text-primary);
+}
+/* css-only:end KeyValue */
 
 /* -- Summary panel --
    Recuadro de datos del pago en pantallas de resultado: contenido en columna
@@ -8167,6 +8214,7 @@ button.kds-btn-success::after {
     pointer-events: none;
 }
 
+/* css-only:start ButtonStack */
 /* -- Button stack (vertical button group) -- */
 .kds-btn-stack {
     display: flex;
@@ -8174,6 +8222,7 @@ button.kds-btn-success::after {
     gap: var(--kds-spacing-1-25);
     margin-top: var(--kds-spacing-2);
 }
+/* css-only:end ButtonStack */
 
 /* -- Bank list (bank row container) -- */
 .kds-bank-list {
@@ -8743,6 +8792,7 @@ svg[fill='none'] {
    asi que la variable que el widget setea en body nunca llegaria a la etapa. Los
    otros usos de muted (tabs, bloque de codigo, hover del FAB) no se tocan: son
    superficies de componentes, no el fondo de la pantalla. */
+/* css-only:start PaymentStage */
 .kds-payment-stage {
     min-height: 100vh;
     display: flex;
@@ -8759,6 +8809,7 @@ svg[fill='none'] {
     flex-direction: column;
     gap: var(--kds-spacing-3);
 }
+/* css-only:end PaymentStage */
 
 /* Mobile: Cards full-width with rounded corners */
 @media (max-width: 767px) {
@@ -8875,6 +8926,7 @@ svg[fill='none'] {
 
 }
 
+/* css-only:start PaymentStage */
 /* Screen transitions (multi-step flows) */
 .kds-screen {
     display: none;
@@ -8889,6 +8941,7 @@ svg[fill='none'] {
     from { opacity: 0; }
     to   { opacity: 1; }
 }
+/* css-only:end PaymentStage */
 
 /* ================================================================
    PROTOTYPE NAVIGATION & TWEAKS

@@ -29,6 +29,8 @@
       "require": "./dist/tokens/index.js"
     },
     "./css": "./dist/tokens/css-variables.css",
+    "./css-only": "./dist/css-only/khipu-css-only.css",
+    "./css-only/min": "./dist/css-only/khipu-css-only.min.css",
     "./beercss": {
       "style": "./dist/beercss/khipu-beercss.min.css",
       "default": "./dist/beercss/khipu-beercss.min.js"
@@ -48,7 +50,7 @@
     "./beercss/scoped-css": "./dist/beercss/khipu-beercss.scoped.min.css"
   },
   "scripts": {
-    "build": "npm run build:web && npm run tokens:export && node scripts/generate-css-variables.js && npm run beercss:build",
+    "build": "npm run build:web && npm run tokens:export && node scripts/generate-css-variables.js && npm run beercss:build && npm run css-only:build",
     "build:web": "node scripts/generate-version.js && tsup src/index.ts --format cjs,esm --dts --clean",
     "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
     "demo": "vite --config demo/vite.config.ts",
@@ -66,6 +68,7 @@
     "beercss:build": "node src/beercss/scripts/build.js",
     "beercss:watch": "nodemon --watch src/beercss --exec \"npm run beercss:build\"",
     "beercss:dev": "node src/beercss/scripts/dev-server.js",
+    "css-only:build": "node src/beercss/scripts/build-css-only.js",
     "tokens:export": "node scripts/export-tokens-json.js",
     "tokens:generate": "npm run build:web && npm run tokens:export && node scripts/generate-css-variables.js && node scripts/generate-tokens.js --kotlin-output=android/designsystem/src/main/java/com/khipu/designsystem/tokens/KdsTokens.kt --swift-output=ios/Sources/Tokens/KdsTokens.swift",
     "tokens:verify": "bash scripts/verify-tokens-sync.sh",

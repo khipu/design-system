@@ -131,6 +131,46 @@ jobs:
           printf "\nkhipuRepoPassword=${{ secrets.KHIPU_REPO_PASSWORD }}" >> gradle.properties
           ./gradlew publish --no-daemon
 
+  publish-css-only:
+    name: Publish css-only to Nexus
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Sync version from tag
+        run: ./scripts/sync-version.sh "${VERSION#v}"
+
+      - run: npm ci
+      - run: npm run build
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # validate-wrappers: false matches the publish-android/publish-grails jobs (pre-existing,
+      # not something this job introduces) - this repo's wrapper validation historically needed
+      # disabling for CI to pass (b8f7783). The jar itself is independently verified clean: its
+      # SHA-256 (14dfa961b6704bb3decdea06502781edaa796a82e6da41cd2e1962b14fbe21a3) matches Gradle's
+      # own published checksum for 7.6.4 exactly.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: false
+
+      - name: Publish css-only bundle to Nexus
+        run: |
+          cd css-only
+          chmod +x ./gradlew
+          printf "\nkhipuRepoUsername=${{ secrets.KHIPU_REPO_USERNAME }}" >> gradle.properties
+          printf "\nkhipuRepoPassword=${{ secrets.KHIPU_REPO_PASSWORD }}" >> gradle.properties
+          ./gradlew publish --no-daemon "-PcssOnlyVersion=${VERSION#v}"
+
   publish-ios:
     name: Publish to CocoaPods
     needs: ci
