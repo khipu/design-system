@@ -58,6 +58,7 @@ body .tertiary-text,
    Custom button components - don't modify BeerCSS classes
    ======================================== */
 
+/* css-only:start Button */
 /* Base button - use element selector for higher specificity */
 button.kds-btn,
 a.kds-btn {
@@ -101,15 +102,23 @@ a.kds-btn {
 }
 
 /* Sin anillo de focus en botones: decision de diseno (KTUF-210) — el estado de
-   focus/active se comunica solo con el cambio de fondo de cada variante. */
+   focus/active se comunica solo con el cambio de fondo de cada variante.
+   Separado del boton flotante (otro componente, sin marcar para css-only) para que el
+   export no incluya un selector sin su regla base. */
 button.kds-btn:focus,
 button.kds-btn:focus-visible,
 a.kds-btn:focus,
-a.kds-btn:focus-visible,
+a.kds-btn:focus-visible {
+    outline: none;
+}
+/* css-only:end Button */
+
 button.kds-fab:focus,
 button.kds-fab:focus-visible {
     outline: none;
 }
+
+/* css-only:start Button */
 
 /* Active state - add subtle press effect */
 button.kds-btn:active:not(:disabled),
@@ -169,6 +178,7 @@ a.kds-btn-primary:disabled {
     box-shadow: none;
     border-color: transparent;
 }
+/* css-only:end Button */
 
 /* Secondary button - Blue CTA */
 button.kds-btn-secondary,
@@ -197,6 +207,7 @@ a.kds-btn-secondary:disabled {
     border-color: transparent;
 }
 
+/* css-only:start Button */
 /* Outlined button */
 button.kds-btn-outlined,
 a.kds-btn-outlined {
@@ -219,6 +230,7 @@ a.kds-btn-outlined:disabled {
     border-color: var(--kds-color-action-disabled);
     box-shadow: none;
 }
+/* css-only:end Button */
 
 /* Outlined white - for dark backgrounds */
 button.kds-btn-outlined-white,
@@ -256,6 +268,7 @@ a.kds-btn-outlined-success:disabled {
     border-color: var(--kds-color-action-disabled);
 }
 
+/* css-only:start Button */
 /* Text button — mismo tamaño que el resto de variantes (hereda min-height/padding
    del base): solo cambia la superficie, no la caja. */
 button.kds-btn-text,
@@ -291,6 +304,7 @@ a.kds-btn-text:disabled {
     color: var(--kds-color-action-disabled);
     box-shadow: none;
 }
+/* css-only:end Button */
 
 /* Error text (destructive, ghost) — red text, no fill/border. Para acciones
    destructivas secundarias que no deben competir con el CTA primario. */
@@ -356,11 +370,13 @@ a.kds-btn .kds-icon > i {
     line-height: 1;
 }
 
+/* css-only:start Button */
 /* Full-width button */
 button.kds-btn.kds-btn-block,
 a.kds-btn.kds-btn-block {
     width: 100%;
 }
+/* css-only:end Button */
 
 /* ========================================
    Button Size Variants
