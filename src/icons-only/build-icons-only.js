@@ -70,6 +70,7 @@ function assertSelfContainedIcon(name, markup) {
     if (/<(?!\/?(path|circle)\b)[a-z]/i.test(markup)) offenders.push('a tag other than <path>/<circle>');
     if (/\b(fill|stroke|style)\s*=/i.test(markup)) offenders.push('an embedded fill/stroke/style attribute');
     if (/url\(|xlink:href|<image|<script|@import/i.test(markup)) offenders.push('an external or executable reference');
+    if (/\bon\w+\s*=/i.test(markup)) offenders.push('an inline event-handler attribute');
     if (offenders.length > 0) {
         throw new Error(`Icon "${name}" is not self-contained: ${offenders.join(', ')}`);
     }
@@ -83,6 +84,9 @@ function build() {
     console.log('🖊️  Khipu Icons-only Bundle Builder\n');
     console.log('====================================');
 
+    // Clear stale output first: an icon renamed or removed from khipu-icons.json must not
+    // leave its old .svg behind - package.json ships the whole dist/ tree verbatim.
+    fs.rmSync(OUTPUT_DIR, { recursive: true, force: true });
     ensureDir(OUTPUT_DIR);
     ensureDir(SVG_OUTPUT_DIR);
 

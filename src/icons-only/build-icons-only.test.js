@@ -89,6 +89,11 @@ describe('assertSelfContainedIcon', () => {
         expect(() => assertSelfContainedIcon('BAD', '<path d="url(https://evil.test/x)"/>')).toThrow(/not self-contained/);
         expect(() => assertSelfContainedIcon('BAD', '<path xlink:href="#other"/>')).toThrow(/not self-contained/);
     });
+
+    it('rejects an inline event-handler attribute', () => {
+        expect(() => assertSelfContainedIcon('BAD', '<path d="M1 1" onload="alert(1)"/>')).toThrow(/not self-contained/);
+        expect(() => assertSelfContainedIcon('BAD', '<circle onclick="alert(1)" cx="1" cy="1" r="1"/>')).toThrow(/not self-contained/);
+    });
 });
 
 describe('wrapAsSvg', () => {
