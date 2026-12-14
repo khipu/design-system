@@ -96,6 +96,35 @@ describe('extractMarkedBlocks', () => {
 
         expect(extracted).not.toMatch(/kds-card-outlined/);
     });
+
+    it('ships only the Button variants khipu-more-core uses, not the full component', () => {
+        const componentsCSS = fs.readFileSync(
+            path.join(__dirname, '../customizations/khipu-components.css'),
+            'utf8',
+        );
+        const extracted = extractMarkedBlocks(componentsCSS)
+            .map((b) => b.css)
+            .join('\n');
+
+        expect(extracted).toMatch(/kds-btn-primary/);
+        expect(extracted).toMatch(/(?:button|a)\.kds-btn-outlined\b(?!-)/);
+        expect(extracted).toMatch(/kds-btn-text/);
+        expect(extracted).toMatch(/kds-btn-block/);
+
+        expect(extracted).not.toMatch(/kds-btn-secondary/);
+        // outlined-white/outlined-success appear as :not() exclusions in a shared dark-mode
+        // rule whose matched selector (.kds-btn-outlined) IS shipped - only their own base
+        // rules (always "button."/"a." prefixed, see khipu-components.css) must be absent.
+        expect(extracted).not.toMatch(/(?:button|a)\.kds-btn-outlined-white\b/);
+        expect(extracted).not.toMatch(/(?:button|a)\.kds-btn-outlined-success\b/);
+        expect(extracted).not.toMatch(/kds-btn-error-text/);
+        expect(extracted).not.toMatch(/kds-btn-sm/);
+        expect(extracted).not.toMatch(/kds-btn-md/);
+        expect(extracted).not.toMatch(/kds-btn-label/);
+        expect(extracted).not.toMatch(/kds-icon-start/);
+        expect(extracted).not.toMatch(/kds-icon-end/);
+        expect(extracted).not.toMatch(/\.kds-fab/);
+    });
 });
 
 describe('stripKnownImports', () => {
