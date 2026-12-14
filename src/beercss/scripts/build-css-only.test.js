@@ -107,7 +107,7 @@ describe('extractMarkedBlocks', () => {
             .join('\n');
 
         expect(extracted).toMatch(/kds-btn-primary/);
-        expect(extracted).toMatch(/kds-btn-outlined/);
+        expect(extracted).toMatch(/(?:button|a)\.kds-btn-outlined\b(?!-)/);
         expect(extracted).toMatch(/kds-btn-text/);
         expect(extracted).toMatch(/kds-btn-block/);
 

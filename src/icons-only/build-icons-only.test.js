@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadIcons, assertSelfContainedIcon, wrapAsSvg } from './build-icons-only.js';
+import { build, loadIcons, assertSelfContainedIcon, wrapAsSvg } from './build-icons-only.js';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -7,6 +7,9 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SOURCE_JSON_PATH = path.join(__dirname, 'khipu-icons.json');
+// Same relative path build-icons-only.js itself derives OUTPUT_DIR from (not exported, since
+// it's a fixed location, not a parameter of build()).
+const OUTPUT_DIR = path.join(__dirname, '../../dist/icons-only');
 
 function writeTmpJson(content) {
     const tmpPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'icons-only-test-')), 'icons.json');
@@ -93,6 +96,21 @@ describe('assertSelfContainedIcon', () => {
     it('rejects an inline event-handler attribute', () => {
         expect(() => assertSelfContainedIcon('BAD', '<path d="M1 1" onload="alert(1)"/>')).toThrow(/not self-contained/);
         expect(() => assertSelfContainedIcon('BAD', '<circle onclick="alert(1)" cx="1" cy="1" r="1"/>')).toThrow(/not self-contained/);
+    });
+});
+
+describe('build', () => {
+    it('removes a stale icon file left over from a previous build (dist/ cleanup fix)', () => {
+        const staleFile = path.join(OUTPUT_DIR, 'svg', 'some-removed-icon.svg');
+        fs.mkdirSync(path.dirname(staleFile), { recursive: true });
+        fs.writeFileSync(staleFile, '<svg></svg>', 'utf8');
+        expect(fs.existsSync(staleFile)).toBe(true);
+
+        build();
+
+        expect(fs.existsSync(staleFile)).toBe(false);
+        // And a real, current icon is still there - the cleanup didn't just empty the dir.
+        expect(fs.existsSync(path.join(OUTPUT_DIR, 'svg', 'check.svg'))).toBe(true);
     });
 });
 
