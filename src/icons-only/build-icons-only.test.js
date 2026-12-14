@@ -29,7 +29,7 @@ const EXPECTED_FROM_KHIPU_MORE_CORE = {
     CLOSE: '<path d="M6 6l12 12M18 6L6 18"/>',
     ALERT: '<path d="M12 6v8M12 18v.01"/>',
     INFO: '<path d="M12 11v6M12 7v.01"/>',
-    INFO_CIRCLE: '<circle cx="12" cy="12" r="9"/><path d="M12 11v8M12 7v.01"/>',
+    INFO_CIRCLE: '<circle cx="12" cy="12" r="9"/><path d="M12 10v8M12 6v.01"/>',
     ALERT_CIRCLE: '<circle cx="12" cy="12" r="9"/><path d="M12 6v8M12 18v.01"/>',
     WARNING: '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.01"/>',
     CLOCK: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
