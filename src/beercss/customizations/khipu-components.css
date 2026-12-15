@@ -3706,8 +3706,9 @@ footer > .kds-container-center {
    Un alert sin descripción (el título es el único hijo de .kds-alert-content) no tiene nada de
    qué separarse, y ese margen lo corre hacia arriba, descentrado respecto al ícono.
    No alcanzable desde KdsAlert.tsx, que siempre renderiza su <p class="kds-alert-description">
-   (línea 64) aunque esté vacía: este caso es para un consumidor css-only que arma el markup del
-   alert directamente, sin ese componente (khipu-more-core). */
+   (línea 64) aunque esté vacía — pero sí desde cualquier consumidor que arme el markup del alert
+   directamente sin ese componente React: confirmado en khipu-more-core (css-only) y, según
+   revisión, posible también desde MaterialTagLib de payment/paylink-ligopay. */
 .kds-alert-title:last-child {
     margin-bottom: 0;
 }
@@ -7920,11 +7921,13 @@ div.kds-invoice-header,
 /* KTUF-563: opt-in — a dd that leads with an icon before its value (e.g. a bank logo wrapped in
    its own span, consumer-defined — the DS has no opinion on that wrapper's class name) needs flex
    so the icon sits on the same line instead of forcing a break (a block-level icon wrapper pushes
-   inline text to its own line). ">*:first-child .kds-icon" requires the icon to live inside dd's
-   first direct child specifically, on purpose: a .kds-icon anywhere else in the dd (e.g. a
-   trailing copy icon, same class KdsCopyableTable uses) should not flip the dd out of its default
-   nowrap/ellipsis truncation. */
-.kds-kv dd:has(> *:first-child .kds-icon) {
+   inline text to its own line). An explicit class, not :has() auto-detection: :first-child only
+   sees element siblings, not text nodes, so "dd that leads with text, then an icon" (e.g. "Banco
+   <button><svg class="kds-icon"></button>") would still match a :has(> *:first-child .kds-icon)
+   selector even though the icon isn't visually first — and that rule isn't opt-in at all once a
+   dd happens to match it. A class the consumer applies only when the icon really is first avoids
+   both problems. */
+.kds-kv-value--icon {
     display: flex;
     align-items: center;
     gap: var(--kds-spacing-1);
