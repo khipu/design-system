@@ -96,21 +96,24 @@ export const KeyValueLongValues: Story = {
  * `.kds-kv--boxed` — opt-in: agrega la caja con borde al grid de `.kds-kv` (el default no la
  * trae, porque otros consumidores lo usan dentro de su propio contenedor con borde).
  *
- * `dd:has(> *:first-child .kds-icon)` — opt-in: cuando el primer hijo de un `dd` contiene un
- * ícono (ej. el logo de un banco, envuelto en un `<span>` propio del consumidor — el DS no define
- * esa clase de wrapper ni `.kds-icon`), el `dd` pasa a flex para que el ícono quede en la misma
- * línea que el texto en vez de forzar un salto (KTUF-563).
+ * `.kds-kv-value--icon` — opt-in, en el `dd` cuyo valor empieza con un ícono (ej. el logo de un
+ * banco, envuelto en un `<span>` propio del consumidor — el DS no define esa clase de wrapper ni
+ * `.kds-icon`): pasa ese `dd` a flex para que el ícono quede en la misma línea que el texto en vez
+ * de forzar un salto. Es una clase explícita, no detección automática por `:has()`, porque
+ * `:first-child` solo ve hijos-elemento: un `dd` con texto suelto antes del ícono igual
+ * calificaría como "ícono en el primer hijo-elemento" aunque visualmente el ícono no sea lo
+ * primero (KTUF-563).
  *
  * @spec `.kds-kv--boxed { padding: spacing-2; border: 1px solid border-default; border-radius: radius-md; row-gap: spacing-1-5 }`
- * @spec `dd:has(> *:first-child .kds-icon) { display: flex; align-items: center; gap: spacing-1; white-space: normal }`
- * @css .kds-kv--boxed, .kds-kv dd:has(.kds-icon)
+ * @spec `.kds-kv-value--icon { display: flex; align-items: center; gap: spacing-1; white-space: normal }`
+ * @css .kds-kv--boxed, .kds-kv-value--icon
  */
 export const KeyValueBoxedWithIcon: Story = {
   name: 'KeyValue — boxed + ícono inicial',
   render: () => (
     <dl className="kds-kv kds-kv--boxed" style={{ maxWidth: 320 }}>
       <dt>Banco</dt>
-      <dd>
+      <dd className="kds-kv-value--icon">
         <span style={{ display: 'grid', placeItems: 'center', width: 20, height: 20 }}>
           <svg className="kds-icon" width="16" height="16" viewBox="0 0 24 24">
             <path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" />
