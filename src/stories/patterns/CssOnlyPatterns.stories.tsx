@@ -92,6 +92,36 @@ export const KeyValueLongValues: Story = {
   ),
 };
 
+/**
+ * `.kds-kv--boxed` — opt-in: agrega la caja con borde al grid de `.kds-kv` (el default no la
+ * trae, porque otros consumidores lo usan dentro de su propio contenedor con borde).
+ *
+ * `dd:has(> *:first-child .kds-icon)` — opt-in: cuando el primer hijo de un `dd` contiene un
+ * ícono (ej. el logo de un banco, envuelto en un `<span>` propio del consumidor — el DS no define
+ * esa clase de wrapper ni `.kds-icon`), el `dd` pasa a flex para que el ícono quede en la misma
+ * línea que el texto en vez de forzar un salto (KTUF-563).
+ *
+ * @spec `.kds-kv--boxed { padding: spacing-2; border: 1px solid border-default; border-radius: radius-md; row-gap: spacing-1-5 }`
+ * @spec `dd:has(> *:first-child .kds-icon) { display: flex; align-items: center; gap: spacing-1; white-space: normal }`
+ * @css .kds-kv--boxed, .kds-kv dd:has(.kds-icon)
+ */
+export const KeyValueBoxedWithIcon: Story = {
+  name: 'KeyValue — boxed + ícono inicial',
+  render: () => (
+    <dl className="kds-kv kds-kv--boxed" style={{ maxWidth: 320 }}>
+      <dt>Banco</dt>
+      <dd>
+        <span style={{ display: 'grid', placeItems: 'center', width: 20, height: 20 }}>
+          <svg className="kds-icon" width="16" height="16" viewBox="0 0 24 24">
+            <path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18" />
+          </svg>
+        </span>
+        Banco de Chile
+      </dd>
+    </dl>
+  ),
+};
+
 // =============================================================================
 // DETAIL GROUP (.kds-detail-group)
 // =============================================================================
