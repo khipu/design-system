@@ -5,7 +5,7 @@ plugins {
     `maven-publish`
 }
 
-val libraryVersion = "0.3.5-alpha.45"
+val libraryVersion = "0.3.5-alpha.46"
 
 android {
     namespace = "com.khipu.designsystem"
