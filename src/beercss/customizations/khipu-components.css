@@ -3704,7 +3704,10 @@ footer > .kds-container-center {
 
 /* KTUF-563: el margin-bottom de arriba separa el título de una .kds-alert-description debajo.
    Un alert sin descripción (el título es el único hijo de .kds-alert-content) no tiene nada de
-   qué separarse, y ese margen lo corre hacia arriba, descentrado respecto al ícono. */
+   qué separarse, y ese margen lo corre hacia arriba, descentrado respecto al ícono.
+   No alcanzable desde KdsAlert.tsx, que siempre renderiza su <p class="kds-alert-description">
+   (línea 64) aunque esté vacía: este caso es para un consumidor css-only que arma el markup del
+   alert directamente, sin ese componente (khipu-more-core). */
 .kds-alert-title:last-child {
     margin-bottom: 0;
 }
@@ -7914,11 +7917,14 @@ div.kds-invoice-header,
     text-overflow: ellipsis;
 }
 
-/* KTUF-563: opt-in — a dd that holds an icon before its value (e.g. a bank logo) needs flex so the
-   icon sits on the same line instead of forcing a break (the icon is display:grid, a block box);
-   :has() scopes this to that case only, so the plain truncated-text default stays unchanged for
-   every dd without one. */
-.kds-kv dd:has(.kds-icon) {
+/* KTUF-563: opt-in — a dd that leads with an icon before its value (e.g. a bank logo wrapped in
+   its own span, consumer-defined — the DS has no opinion on that wrapper's class name) needs flex
+   so the icon sits on the same line instead of forcing a break (a block-level icon wrapper pushes
+   inline text to its own line). ">*:first-child .kds-icon" requires the icon to live inside dd's
+   first direct child specifically, on purpose: a .kds-icon anywhere else in the dd (e.g. a
+   trailing copy icon, same class KdsCopyableTable uses) should not flip the dd out of its default
+   nowrap/ellipsis truncation. */
+.kds-kv dd:has(> *:first-child .kds-icon) {
     display: flex;
     align-items: center;
     gap: var(--kds-spacing-1);
