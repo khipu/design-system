@@ -1,6 +1,7 @@
 import type React from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import khipuLogo from '../../assets/images/khipu-logo.svg';
+import khipuMoreMark from '../../assets/images/khipu-more-mark.svg';
 
 /**
  * CSS-only patterns — clases del Design System Khipu (BeerCSS) que se usan
@@ -1149,16 +1150,16 @@ export const AppMark: Story = {
     <div style={{ maxWidth: 400, padding: 16, background: 'white', display: 'flex', flexDirection: 'column', gap: 32 }}>
       <div style={{ display: 'flex', gap: 24 }}>
         <div className="kds-app-mark">
-          <img src={khipuLogo} alt="" />
+          <img src={khipuMoreMark} alt="" />
         </div>
         <div className="kds-app-mark">
-          <img src={khipuLogo} alt="" />
+          <img src={khipuMoreMark} alt="" />
           <span className="kds-app-status kds-app-status--success">
             <i className="material-symbols-outlined">check</i>
           </span>
         </div>
         <div className="kds-app-mark">
-          <img src={khipuLogo} alt="" />
+          <img src={khipuMoreMark} alt="" />
           <span className="kds-app-status kds-app-status--error">
             <i className="material-symbols-outlined">close</i>
           </span>
@@ -1170,7 +1171,7 @@ export const AppMark: Story = {
         </div>
         <i className="material-symbols-outlined">sync_alt</i>
         <div className="kds-app-mark">
-          <img src={khipuLogo} alt="" />
+          <img src={khipuMoreMark} alt="" />
         </div>
       </div>
     </div>
