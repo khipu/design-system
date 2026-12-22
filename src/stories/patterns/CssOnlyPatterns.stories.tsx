@@ -1094,6 +1094,90 @@ export const StatusBlock: Story = {
 };
 
 // =============================================================================
+// APP MARK (.kds-app-mark, .kds-app-status, .kds-app-pair)
+// =============================================================================
+
+/**
+ * `.kds-app-mark` — badge cuadrado (56×56) para el ícono de una app/asistente, con un
+ * badge de estado opcional en la esquina (`.kds-app-status`). `.kds-app-pair` compone dos
+ * marks (típicamente banco ⟷ app) para pantallas de autorización/vinculación (KTUF-551,
+ * propuesta MCPK-136/137).
+ *
+ * El DS no fija QUÉ mark va adentro — el consumidor pone su propio ícono/SVG/`<img>`, igual
+ * que en `.kds-bank-row-logo` o el logo del PSP en `.kds-secure-footer`.
+ *
+ * Layout (spec):
+ * - `.kds-app-mark`: `56px` cuadrado, `position: relative` (para anclar el status badge)
+ * - `.kds-app-mark > img`, `.kds-app-mark > [data-app-mark]`: `100%` del mark, `border-radius: var(--kds-radius-card)` (14px)
+ * - `.kds-app-mark--bank`: variante banco — mismo tamaño, `background: var(--kds-color-background-paper)`,
+ *   `border: 1px solid var(--kds-color-border-default)`, ícono en `--kds-color-text-secondary`
+ * - `.kds-app-status`: `26px`, `position: absolute; right: -6px; bottom: -6px`, `border-radius: var(--kds-radius-full)`,
+ *   borde de `2px solid var(--kds-color-background-paper)` para separarlo visualmente del mark
+ * - `.kds-app-pair`: `display: flex; align-items: center; gap: var(--kds-spacing-1-5)`, ícono central en `--kds-color-gray-400`
+ *
+ * Variantes de `.kds-app-status` (mismos tokens que `.kds-status-block[data-status]`):
+ * - `--success`: `--kds-color-success-main`
+ * - `--warning`: `--kds-color-warning-main`
+ * - `--error`: `--kds-color-error-main`
+ * - `--info`: `--kds-color-info-main`
+ *
+ * Contrato HTML:
+ * ```html
+ * <div class="kds-app-mark">
+ *   <img src="/moremark.svg" alt="" />
+ *   <span class="kds-app-status kds-app-status--success">
+ *     <i class="material-symbols-outlined">check</i>
+ *   </span>
+ * </div>
+ *
+ * <div class="kds-app-pair">
+ *   <div class="kds-app-mark kds-app-mark--bank">
+ *     <i class="material-symbols-outlined">account_balance</i>
+ *   </div>
+ *   <i class="material-symbols-outlined">sync_alt</i>
+ *   <div class="kds-app-mark">
+ *     <img src="/moremark.svg" alt="" />
+ *   </div>
+ * </div>
+ * ```
+ *
+ * @css .kds-app-mark, .kds-app-mark--bank, .kds-app-status, .kds-app-status--success, .kds-app-status--warning, .kds-app-status--error, .kds-app-status--info, .kds-app-pair
+ */
+export const AppMark: Story = {
+  name: 'AppMark (.kds-app-mark, .kds-app-status, .kds-app-pair)',
+  render: () => (
+    <div style={{ maxWidth: 400, padding: 16, background: 'white', display: 'flex', flexDirection: 'column', gap: 32 }}>
+      <div style={{ display: 'flex', gap: 24 }}>
+        <div className="kds-app-mark">
+          <img src={khipuLogo} alt="" />
+        </div>
+        <div className="kds-app-mark">
+          <img src={khipuLogo} alt="" />
+          <span className="kds-app-status kds-app-status--success">
+            <i className="material-symbols-outlined">check</i>
+          </span>
+        </div>
+        <div className="kds-app-mark">
+          <img src={khipuLogo} alt="" />
+          <span className="kds-app-status kds-app-status--error">
+            <i className="material-symbols-outlined">close</i>
+          </span>
+        </div>
+      </div>
+      <div className="kds-app-pair">
+        <div className="kds-app-mark kds-app-mark--bank">
+          <i className="material-symbols-outlined">account_balance</i>
+        </div>
+        <i className="material-symbols-outlined">sync_alt</i>
+        <div className="kds-app-mark">
+          <img src={khipuLogo} alt="" />
+        </div>
+      </div>
+    </div>
+  ),
+};
+
+// =============================================================================
 // RECAP LIST (.kds-recap-list)
 // =============================================================================
 

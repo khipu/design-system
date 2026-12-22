@@ -69,6 +69,11 @@ a.kds-btn {
     text-align: center;
     width: 100%;
 
+    /* KTUF-552: an anchor-styled button (a.kds-btn, used for navigation-only actions like
+       a reload link, MCPK-210) otherwise shows the browser's default link underline — a
+       button element never needs this reset, which is presumably why it went unnoticed. */
+    text-decoration: none;
+
     /* Typography - Using design tokens */
     font-family: var(--kds-button-font-family, var(--kds-font-family-secondary));
     font-weight: var(--kds-font-weight-medium);      /* 500 */
@@ -7885,6 +7890,97 @@ div.kds-invoice-header,
 .kds-card-title--xl {
     font-size: var(--kds-font-size-2xl);      /* 24px */
     font-weight: var(--kds-font-weight-semibold);
+}
+
+/* ========================================
+   18 - APP MARK (.kds-app-mark, .kds-app-status, .kds-app-pair)
+   KTUF-551: badge de marca de app con estado en la esquina (propuesta MCPK-136/137,
+   pantallas de Khipu More). El DS no fija qué mark va adentro — el consumidor pone su
+   propio ícono/SVG/img, igual que en .kds-bank-row-logo o el logo del PSP en
+   .kds-secure-footer.
+   ======================================== */
+
+/* css-only:start AppMark */
+.kds-app-mark {
+    position: relative;
+    align-self: center;
+    width: 56px;
+    height: 56px;
+    flex: none;
+}
+
+/* Recortado al mismo radio que las cards (kds-radius-card), igual que .kds-bank-row-logo
+   con kds-radius-md a su escala menor. */
+.kds-app-mark > img,
+.kds-app-mark > [data-app-mark] {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--kds-radius-card);
+    overflow: hidden;
+    object-fit: contain;
+}
+
+.kds-app-mark svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Variant: mark de banco — mismo patrón que .kds-bank-row-logo.neutral, a la escala de
+   kds-app-mark (56px) y con borde, para distinguirlo del mark de la app cuando aparecen
+   juntos en .kds-app-pair. */
+.kds-app-mark--bank {
+    width: 56px;
+    height: 56px;
+    border-radius: var(--kds-radius-card);
+    background: var(--kds-color-background-paper);
+    border: 1px solid var(--kds-color-border-default);
+    display: grid;
+    place-items: center;
+    color: var(--kds-color-text-secondary);
+}
+
+/* Badge de estado en la esquina del mark: mismos tokens de color que
+   .kds-status-block[data-status], a escala de ícono (26px). */
+.kds-app-status {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--kds-radius-full);
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--kds-color-background-paper);
+    color: #fff;
+}
+
+.kds-app-status--success { background: var(--kds-color-success-main); }
+.kds-app-status--warning { background: var(--kds-color-warning-main); }
+.kds-app-status--error { background: var(--kds-color-error-main); }
+.kds-app-status--info { background: var(--kds-color-info-main); }
+
+/* Par banco ⟷ app: para pantallas que piden autorizar la conexión entre ambos (vincula
+   tu banco, confirma que eres tú). El ícono del medio lo pone el consumidor (sync_alt,
+   por ejemplo); el color neutro no compite con los dos marks. */
+.kds-app-pair {
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: var(--kds-spacing-1-5);
+    color: var(--kds-color-gray-400);
+}
+/* css-only:end AppMark */
+
+/* Material Symbols ligature sizing: left out of css-only on purpose, see the note by
+   .kds-alert-close i above. */
+.kds-app-status i {
+    font-size: var(--kds-font-size-sm);
+}
+
+.kds-app-pair > i {
+    font-size: var(--kds-font-size-2xl);
 }
 
 /* css-only:start KeyValue */
