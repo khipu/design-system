@@ -7987,12 +7987,14 @@ div.kds-invoice-header,
 
 /* Par institución ⟷ app: para pantallas que piden autorizar la conexión entre ambos
    (vincula tu cuenta, confirma que eres tú). El ícono del medio lo pone el consumidor
-   (sync_alt, por ejemplo); el color neutro no compite con los dos marks. */
+   (sync_alt, por ejemplo); el color neutro no compite con los dos marks.
+   gap: spacing-1 — los tres elementos del par son una sola "caja" visual, no cajas
+   separadas (eso pediría spacing-2). */
 .kds-app-pair {
     align-self: center;
     display: flex;
     align-items: center;
-    gap: var(--kds-spacing-1-5);
+    gap: var(--kds-spacing-1);
     color: var(--kds-color-gray-400);
 }
 
