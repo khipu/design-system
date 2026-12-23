@@ -7973,6 +7973,18 @@ div.kds-invoice-header,
 .kds-app-status--error { background: var(--kds-color-error-main); }
 .kds-app-status--info { background: var(--kds-color-info-main); }
 
+/* Mismo tamaño que .kds-app-status i (16px, ver más abajo, fuera de css-only), para el
+   consumidor que pase un ícono SVG inline en vez de Material Symbols — igual que
+   .kds-app-mark--bank > svg más arriba. A diferencia de esa regla de .kds-app-status i,
+   esta SÍ va dentro del marcador: no depende de la fuente de Material Symbols, solo
+   dimensiona un <svg> plano, así que un consumidor css-only la necesita para que el
+   ícono no quede en 0×0 (sin esta regla, un <svg> sin width/height propios no tiene
+   tamaño intrínseco). */
+.kds-app-status > svg {
+    width: 16px;
+    height: 16px;
+}
+
 /* Par institución ⟷ app: para pantallas que piden autorizar la conexión entre ambos
    (vincula tu cuenta, confirma que eres tú). El ícono del medio lo pone el consumidor
    (sync_alt, por ejemplo); el color neutro no compite con los dos marks. */
@@ -7982,6 +7994,14 @@ div.kds-invoice-header,
     align-items: center;
     gap: var(--kds-spacing-1-5);
     color: var(--kds-color-gray-400);
+}
+
+/* Mismo tamaño visual que .kds-app-pair > i (--kds-font-size-2xl, 24px, ver más abajo,
+   fuera de css-only), para el consumidor que pase un ícono SVG inline en vez de Material
+   Symbols. Dentro del marcador por la misma razón que .kds-app-status > svg arriba. */
+.kds-app-pair > svg {
+    width: 24px;
+    height: 24px;
 }
 /* css-only:end AppMark */
 
@@ -7993,22 +8013,8 @@ div.kds-invoice-header,
     font-size: 16px;
 }
 
-/* Mismo tamaño que .kds-app-status i (16px), para el consumidor que pase un ícono SVG
-   inline en vez de Material Symbols — igual que .kds-app-mark--bank > svg más arriba. */
-.kds-app-status > svg {
-    width: 16px;
-    height: 16px;
-}
-
 .kds-app-pair > i {
     font-size: var(--kds-font-size-2xl);
-}
-
-/* Mismo tamaño visual que .kds-app-pair > i (--kds-font-size-2xl, 24px), para el
-   consumidor que pase un ícono SVG inline en vez de Material Symbols. */
-.kds-app-pair > svg {
-    width: 24px;
-    height: 24px;
 }
 
 /* css-only:start KeyValue */
