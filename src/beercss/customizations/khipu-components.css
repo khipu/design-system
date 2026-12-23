@@ -7986,9 +7986,11 @@ div.kds-invoice-header,
 /* css-only:end AppMark */
 
 /* Material Symbols ligature sizing: left out of css-only on purpose, see the note by
-   .kds-alert-close i above. */
+   .kds-alert-close i above. 16px literal (no token): es el tamaño que fija la propuesta
+   MCPK-136/137 para el ícono dentro del badge de 26px; --kds-font-size-sm mide 14px,
+   no 16px, así que no sirve acá. */
 .kds-app-status i {
-    font-size: var(--kds-font-size-sm);
+    font-size: 16px;
 }
 
 /* Mismo tamaño que .kds-app-status i (16px), para el consumidor que pase un ícono SVG
@@ -8000,6 +8002,13 @@ div.kds-invoice-header,
 
 .kds-app-pair > i {
     font-size: var(--kds-font-size-2xl);
+}
+
+/* Mismo tamaño visual que .kds-app-pair > i (--kds-font-size-2xl, 24px), para el
+   consumidor que pase un ícono SVG inline en vez de Material Symbols. */
+.kds-app-pair > svg {
+    width: 24px;
+    height: 24px;
 }
 
 /* css-only:start KeyValue */

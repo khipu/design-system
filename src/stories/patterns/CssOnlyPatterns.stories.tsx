@@ -1146,7 +1146,7 @@ export const StatusBlock: Story = {
  * ```
  *
  * El ícono (Material Symbols o SVG inline) es siempre decorativo — va con `aria-hidden="true"`
- * (o sin `alt` en el `<img>` del mark de fondo, como arriba). El estado que comunica el badge
+ * (o `alt=""` en el `<img>` del mark de fondo, como arriba). El estado que comunica el badge
  * (éxito, error, etc.) debe repetirse en texto cerca del mark — este patrón no lo trae por sí
  * solo, lo da el título/descripción de la pantalla donde se usa (ej. `KdsStatusBlock`).
  *
@@ -1195,7 +1195,12 @@ export const AppMark: Story = {
             <path d="M5 17v-7h2v7H5Zm6 0v-7h2v7h-2ZM2 21v-2h20v2H2Zm15-4v-7h2v7h-2ZM2 8V6l10-5 10 5v2H2Zm4.45-2h11.1L12 3.25 6.45 6Z" />
           </svg>
         </div>
-        <i className="material-symbols-outlined" aria-hidden="true">sync_alt</i>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M17 2.1l4 4-4 4" />
+          <path d="M3 12.5v-1a4 4 0 0 1 4-4h14" />
+          <path d="M7 21.9l-4-4 4-4" />
+          <path d="M21 11.5v1a4 4 0 0 1-4 4H3" />
+        </svg>
         <div className="kds-app-mark">
           <img src={khipuMoreMark} alt="" />
           <span className="kds-app-status kds-app-status--success">
