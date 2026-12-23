@@ -69,6 +69,11 @@ a.kds-btn {
     text-align: center;
     width: 100%;
 
+    /* KTUF-552: an anchor-styled button (a.kds-btn, used for navigation-only actions like
+       a reload link, MCPK-210) otherwise shows the browser's default link underline — a
+       button element never needs this reset, which is presumably why it went unnoticed. */
+    text-decoration: none;
+
     /* Typography - Using design tokens */
     font-family: var(--kds-button-font-family, var(--kds-font-family-secondary));
     font-weight: var(--kds-font-weight-medium);      /* 500 */
@@ -7885,6 +7890,131 @@ div.kds-invoice-header,
 .kds-card-title--xl {
     font-size: var(--kds-font-size-2xl);      /* 24px */
     font-weight: var(--kds-font-weight-semibold);
+}
+
+/* ========================================
+   APP MARK (.kds-app-mark, .kds-app-status, .kds-app-pair)
+   KTUF-551: badge de marca de app con estado en la esquina (propuesta MCPK-136/137,
+   pantallas de Khipu More). Sin número: a diferencia del resto de esta sección, no es un
+   componente de payment flow (ver el encabezado "PAYMENT FLOW COMPONENTS" más arriba).
+   El DS no fija qué mark va adentro — el consumidor pone su propio ícono/SVG/img, igual
+   que en .kds-bank-row-logo o el logo del PSP en .kds-secure-footer.
+   ======================================== */
+
+/* css-only:start AppMark */
+.kds-app-mark {
+    position: relative;
+    align-self: center;
+    width: 56px;
+    height: 56px;
+    flex: none;
+}
+
+/* Recortado al mismo radio que las cards (kds-radius-card), igual que .kds-bank-row-logo
+   con kds-radius-md a su escala menor. Las tres formas documentadas del mark (img,
+   [data-app-mark], svg inline) comparten la regla para que las tres queden recortadas. */
+.kds-app-mark > img,
+.kds-app-mark > [data-app-mark],
+.kds-app-mark > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--kds-radius-card);
+    object-fit: contain;
+}
+
+/* Variant: mark de la institución financiera — mismo patrón que
+   .kds-bank-row-logo.neutral, a la escala de kds-app-mark (56px, heredado de la regla
+   base) y con borde, para distinguirlo del mark de la app cuando aparecen juntos en
+   .kds-app-pair. box-sizing explícito: sin un reset externo el borde de 1px sumaría a
+   los 56px declarados y el badge terminaría en 58px. */
+.kds-app-mark--bank {
+    box-sizing: border-box;
+    border-radius: var(--kds-radius-card);
+    background: var(--kds-color-background-paper);
+    border: 1px solid var(--kds-color-border-default);
+    display: grid;
+    place-items: center;
+    color: var(--kds-color-text-secondary);
+}
+
+/* El ícono de la institución no debe estirarse al tamaño del badge: la regla de arriba
+   (.kds-app-mark > svg) aplica parejo a img/[data-app-mark]/svg a 100% del contenedor, lo
+   que estira un ícono chico (ej. 24×24) a los 56px completos. Misma especificidad que esa
+   regla, así que el orden de fuente (después) es lo que la gana en la cascada. */
+.kds-app-mark--bank > svg {
+    width: 24px;
+    height: 24px;
+    border-radius: 0;
+}
+
+/* Badge de estado en la esquina del mark: mismos tokens de color de fondo que
+   .kds-status-block[data-status], a escala de ícono (26px). Los nombres de modificador
+   (--warning, sin --pending) son los de la propuesta MCPK-136/137 y difieren a propósito
+   de los de kds-status-block (data-status="warn"), que no tiene un badge de esquina.
+   box-sizing explícito: sin un reset externo el borde de 2px sumaría a los 26px
+   declarados y el badge terminaría en 30px. */
+.kds-app-status {
+    box-sizing: border-box;
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--kds-radius-full);
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--kds-color-background-paper);
+    color: var(--kds-color-primary-contrast);
+}
+
+.kds-app-status--success { background: var(--kds-color-success-main); }
+.kds-app-status--warning { background: var(--kds-color-warning-main); }
+.kds-app-status--error { background: var(--kds-color-error-main); }
+.kds-app-status--info { background: var(--kds-color-info-main); }
+
+/* Mismo tamaño que .kds-app-status i (16px, ver más abajo, fuera de css-only), para el
+   consumidor que pase un ícono SVG inline en vez de Material Symbols — igual que
+   .kds-app-mark--bank > svg más arriba. A diferencia de esa regla de .kds-app-status i,
+   esta SÍ va dentro del marcador: no depende de la fuente de Material Symbols, solo
+   dimensiona un <svg> plano, así que un consumidor css-only la necesita para que el
+   ícono no quede en 0×0 (sin esta regla, un <svg> sin width/height propios no tiene
+   tamaño intrínseco). */
+.kds-app-status > svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Par institución ⟷ app: para pantallas que piden autorizar la conexión entre ambos
+   (vincula tu cuenta, confirma que eres tú). El ícono del medio lo pone el consumidor
+   (sync_alt, por ejemplo); el color neutro no compite con los dos marks. */
+.kds-app-pair {
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: var(--kds-spacing-1-5);
+    color: var(--kds-color-gray-400);
+}
+
+/* Mismo tamaño visual que .kds-app-pair > i (--kds-font-size-2xl, 24px, ver más abajo,
+   fuera de css-only), para el consumidor que pase un ícono SVG inline en vez de Material
+   Symbols. Dentro del marcador por la misma razón que .kds-app-status > svg arriba. */
+.kds-app-pair > svg {
+    width: 24px;
+    height: 24px;
+}
+/* css-only:end AppMark */
+
+/* Material Symbols ligature sizing: left out of css-only on purpose, see the note by
+   .kds-alert-close i above. 16px literal (no token): es el tamaño que fija la propuesta
+   MCPK-136/137 para el ícono dentro del badge de 26px; --kds-font-size-sm mide 14px,
+   no 16px, así que no sirve acá. */
+.kds-app-status i {
+    font-size: 16px;
+}
+
+.kds-app-pair > i {
+    font-size: var(--kds-font-size-2xl);
 }
 
 /* css-only:start KeyValue */

@@ -85,6 +85,18 @@ describe('extractMarkedBlocks', () => {
         expect(extracted).not.toMatch(/\.kds-status-block-icon\s+i\s*\{/);
     });
 
+    it('never ships the word "banco" in any extracted block (khipu-more-core inlines this bundle verbatim into every bank-linking page, and some of its tests assert the bank-neutral khipu.com/API-key flow pages never contain that word)', () => {
+        const componentsCSS = fs.readFileSync(
+            path.join(__dirname, '../customizations/khipu-components.css'),
+            'utf8',
+        );
+        const extracted = extractMarkedBlocks(componentsCSS)
+            .map((b) => b.css)
+            .join('\n');
+
+        expect(extracted).not.toMatch(/banco/i);
+    });
+
     it('never ships .kds-card-outlined without its own base rule (it has none marked, out of scope)', () => {
         const componentsCSS = fs.readFileSync(
             path.join(__dirname, '../customizations/khipu-components.css'),
