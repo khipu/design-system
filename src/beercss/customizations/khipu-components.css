@@ -7923,10 +7923,13 @@ div.kds-invoice-header,
     object-fit: contain;
 }
 
-/* Variant: mark de banco — mismo patrón que .kds-bank-row-logo.neutral, a la escala de
-   kds-app-mark (56px, heredado de la regla base) y con borde, para distinguirlo del mark
-   de la app cuando aparecen juntos en .kds-app-pair. */
+/* Variant: mark de la institución financiera — mismo patrón que
+   .kds-bank-row-logo.neutral, a la escala de kds-app-mark (56px, heredado de la regla
+   base) y con borde, para distinguirlo del mark de la app cuando aparecen juntos en
+   .kds-app-pair. box-sizing explícito: sin un reset externo el borde de 1px sumaría a
+   los 56px declarados y el badge terminaría en 58px. */
 .kds-app-mark--bank {
+    box-sizing: border-box;
     border-radius: var(--kds-radius-card);
     background: var(--kds-color-background-paper);
     border: 1px solid var(--kds-color-border-default);
@@ -7935,11 +7938,24 @@ div.kds-invoice-header,
     color: var(--kds-color-text-secondary);
 }
 
+/* El ícono de la institución no debe estirarse al tamaño del badge: la regla de arriba
+   (.kds-app-mark > svg) aplica parejo a img/[data-app-mark]/svg a 100% del contenedor, lo
+   que estira un ícono chico (ej. 24×24) a los 56px completos. Misma especificidad que esa
+   regla, así que el orden de fuente (después) es lo que la gana en la cascada. */
+.kds-app-mark--bank > svg {
+    width: 24px;
+    height: 24px;
+    border-radius: 0;
+}
+
 /* Badge de estado en la esquina del mark: mismos tokens de color de fondo que
    .kds-status-block[data-status], a escala de ícono (26px). Los nombres de modificador
    (--warning, sin --pending) son los de la propuesta MCPK-136/137 y difieren a propósito
-   de los de kds-status-block (data-status="warn"), que no tiene un badge de esquina. */
+   de los de kds-status-block (data-status="warn"), que no tiene un badge de esquina.
+   box-sizing explícito: sin un reset externo el borde de 2px sumaría a los 26px
+   declarados y el badge terminaría en 30px. */
 .kds-app-status {
+    box-sizing: border-box;
     position: absolute;
     right: -6px;
     bottom: -6px;
@@ -7957,9 +7973,9 @@ div.kds-invoice-header,
 .kds-app-status--error { background: var(--kds-color-error-main); }
 .kds-app-status--info { background: var(--kds-color-info-main); }
 
-/* Par banco ⟷ app: para pantallas que piden autorizar la conexión entre ambos (vincula
-   tu banco, confirma que eres tú). El ícono del medio lo pone el consumidor (sync_alt,
-   por ejemplo); el color neutro no compite con los dos marks. */
+/* Par institución ⟷ app: para pantallas que piden autorizar la conexión entre ambos
+   (vincula tu cuenta, confirma que eres tú). El ícono del medio lo pone el consumidor
+   (sync_alt, por ejemplo); el color neutro no compite con los dos marks. */
 .kds-app-pair {
     align-self: center;
     display: flex;
@@ -7973,6 +7989,13 @@ div.kds-invoice-header,
    .kds-alert-close i above. */
 .kds-app-status i {
     font-size: var(--kds-font-size-sm);
+}
+
+/* Mismo tamaño que .kds-app-status i (16px), para el consumidor que pase un ícono SVG
+   inline en vez de Material Symbols — igual que .kds-app-mark--bank > svg más arriba. */
+.kds-app-status > svg {
+    width: 16px;
+    height: 16px;
 }
 
 .kds-app-pair > i {

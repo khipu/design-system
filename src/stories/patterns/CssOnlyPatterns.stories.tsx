@@ -1110,10 +1110,13 @@ export const StatusBlock: Story = {
  * Layout (spec):
  * - `.kds-app-mark`: `56px` cuadrado, `position: relative` (para anclar el status badge)
  * - `.kds-app-mark > img`, `.kds-app-mark > [data-app-mark]`: `100%` del mark, `border-radius: var(--kds-radius-card)` (14px)
- * - `.kds-app-mark--bank`: variante banco — mismo tamaño, `background: var(--kds-color-background-paper)`,
- *   `border: 1px solid var(--kds-color-border-default)`, ícono en `--kds-color-text-secondary`
+ * - `.kds-app-mark--bank`: variante institución financiera — mismo tamaño, `background: var(--kds-color-background-paper)`,
+ *   `border: 1px solid var(--kds-color-border-default)`, ícono en `--kds-color-text-secondary`, `box-sizing: border-box`
+ *   (si no, el borde suma a los 56px declarados). Un SVG inline hijo se fuerza a `24px` (si no, hereda
+ *   el `100%` de `.kds-app-mark > svg` y se estira al tamaño del badge)
  * - `.kds-app-status`: `26px`, `position: absolute; right: -6px; bottom: -6px`, `border-radius: var(--kds-radius-full)`,
- *   borde de `2px solid var(--kds-color-background-paper)` para separarlo visualmente del mark
+ *   borde de `2px solid var(--kds-color-background-paper)` para separarlo visualmente del mark, `box-sizing: border-box`.
+ *   Un ícono SVG inline hijo se fuerza a `16px` (mismo tamaño que la ligature de Material Symbols)
  * - `.kds-app-pair`: `display: flex; align-items: center; gap: var(--kds-spacing-1-5)`, ícono central en `--kds-color-gray-400`
  *
  * Variantes de `.kds-app-status` (mismos tokens que `.kds-status-block[data-status]`):
@@ -1127,20 +1130,29 @@ export const StatusBlock: Story = {
  * <div class="kds-app-mark">
  *   <img src="/moremark.svg" alt="" />
  *   <span class="kds-app-status kds-app-status--success">
- *     <i class="material-symbols-outlined">check</i>
+ *     <i class="material-symbols-outlined" aria-hidden="true">check</i>
  *   </span>
  * </div>
  *
  * <div class="kds-app-pair">
  *   <div class="kds-app-mark kds-app-mark--bank">
- *     <i class="material-symbols-outlined">account_balance</i>
+ *     <i class="material-symbols-outlined" aria-hidden="true">account_balance</i>
  *   </div>
- *   <i class="material-symbols-outlined">sync_alt</i>
+ *   <i class="material-symbols-outlined" aria-hidden="true">sync_alt</i>
  *   <div class="kds-app-mark">
  *     <img src="/moremark.svg" alt="" />
  *   </div>
  * </div>
  * ```
+ *
+ * El ícono (Material Symbols o SVG inline) es siempre decorativo — va con `aria-hidden="true"`
+ * (o sin `alt` en el `<img>` del mark de fondo, como arriba). El estado que comunica el badge
+ * (éxito, error, etc.) debe repetirse en texto cerca del mark — este patrón no lo trae por sí
+ * solo, lo da el título/descripción de la pantalla donde se usa (ej. `KdsStatusBlock`).
+ *
+ * Sin la fuente de Material Symbols cargada, `check`/`account_balance`/`sync_alt` se leen como
+ * texto plano en vez de ícono — ver más abajo la misma composición con SVG inline en cambio,
+ * que no depende de ninguna fuente externa.
  *
  * @css .kds-app-mark, .kds-app-mark--bank, .kds-app-status, .kds-app-status--success, .kds-app-status--warning, .kds-app-status--error, .kds-app-status--info, .kds-app-pair
  */
@@ -1155,23 +1167,42 @@ export const AppMark: Story = {
         <div className="kds-app-mark">
           <img src={khipuMoreMark} alt="" />
           <span className="kds-app-status kds-app-status--success">
-            <i className="material-symbols-outlined">check</i>
+            <i className="material-symbols-outlined" aria-hidden="true">check</i>
           </span>
         </div>
         <div className="kds-app-mark">
           <img src={khipuMoreMark} alt="" />
           <span className="kds-app-status kds-app-status--error">
-            <i className="material-symbols-outlined">close</i>
+            <i className="material-symbols-outlined" aria-hidden="true">close</i>
           </span>
         </div>
       </div>
       <div className="kds-app-pair">
         <div className="kds-app-mark kds-app-mark--bank">
-          <i className="material-symbols-outlined">account_balance</i>
+          <i className="material-symbols-outlined" aria-hidden="true">account_balance</i>
         </div>
-        <i className="material-symbols-outlined">sync_alt</i>
+        <i className="material-symbols-outlined" aria-hidden="true">sync_alt</i>
         <div className="kds-app-mark">
           <img src={khipuMoreMark} alt="" />
+        </div>
+      </div>
+      {/* Misma composición, con SVG inline en vez de Material Symbols — no depende de ninguna
+          fuente externa. Prueba el sizing de .kds-app-mark--bank > svg (24px) y
+          .kds-app-status > svg (16px): sin esas reglas, el ícono se estira al tamaño del badge. */}
+      <div className="kds-app-pair">
+        <div className="kds-app-mark kds-app-mark--bank">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M5 17v-7h2v7H5Zm6 0v-7h2v7h-2ZM2 21v-2h20v2H2Zm15-4v-7h2v7h-2ZM2 8V6l10-5 10 5v2H2Zm4.45-2h11.1L12 3.25 6.45 6Z" />
+          </svg>
+        </div>
+        <i className="material-symbols-outlined" aria-hidden="true">sync_alt</i>
+        <div className="kds-app-mark">
+          <img src={khipuMoreMark} alt="" />
+          <span className="kds-app-status kds-app-status--success">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
         </div>
       </div>
     </div>
