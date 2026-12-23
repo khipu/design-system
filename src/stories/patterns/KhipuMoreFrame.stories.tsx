@@ -187,11 +187,10 @@ export const ShellWithPair: Story = {
  *   (`.kds-heading` h1/p, un paso de `.kds-steps`, un par de `.kds-kv`). `.kds-btn-stack` ya
  *   trae su propio `margin-top: spacing-2` (DS real) — si se envuelve en un contenedor con
  *   `gap`, hay que neutralizarlo (`margin-top: 0`) para no duplicar el espacio.
- * - Las pantallas de solo-estado (`page()`: éxito/error/pausa/límite) usan `.kds-status-block`
- *   en vez de `.kds-heading` + contenido — ver `Examples/Khipu More Screens` (KTUF-555).
- * - `.kds-status-block` de `LinkPages.java` usa modificadores BEM (`kds-status-block--warning`);
- *   el componente real del DS tematiza con `data-status` y usa `warn`, no `warning`
- *   (discrepancia ya trackeada en KTUF-552 punto 2 — no la repitas en código nuevo).
+ * - Las pantallas de solo-estado (`page()`: éxito/error/pausa/límite) ya no usan `.kds-status-block`
+ *   (implementado en MCPK-264): el badge de tono se superpone a la esquina del mismo mark de arriba
+ *   (`.kds-app-status--{tono}`, uno de `success`/`warning`/`error`/`info`) y el `.kds-heading` sigue
+ *   debajo, igual que en cualquier otra pantalla — ver `Examples/Khipu More Screens` (KTUF-555).
  * - Hallazgo nuevo, no trackeado aún en KTUF-552: `.kds-kv` de `kds-links.css` (khipu-more-core)
  *   tiene borde/padding/fondo (una caja), mientras que el `.kds-kv` real del DS es solo un grid
  *   inline sin caja. Son visualmente distintos aunque compartan nombre de clase — a decidir en
