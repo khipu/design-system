@@ -42,11 +42,15 @@ type Story = StoryObj;
  *       > .kds-secure-footer                   — hermano de la card, fuera de ella
  * ```
  *
- * Reemplaza el `.kds-brandbar` que usa hoy khipu-more-core (`LinkPages.document()`,
- * sibling de `.kds-screen` con solo el logo de Khipu) por `.kds-app-mark`/`.kds-app-pair`
- * **dentro** de la card, y agrega `.kds-secure-footer` (hoy no existe en khipu-more-core,
- * KTUF-552 punto 4). Ver la historia "Contrato HTML" más abajo para el mapeo exacto
- * contra el código real.
+ * Ya implementado en khipu-more-core (MCPK-264): reemplazó el `.kds-brandbar` (sibling de
+ * `.kds-screen`, solo el logo de Khipu, afuera de la card) por `.kds-app-mark`/`.kds-app-pair`
+ * **dentro** de la card, y agregó `.kds-secure-footer`. Ver la historia "Contrato HTML" más
+ * abajo para el mapeo exacto contra el código real.
+ *
+ * `.kds-heading` (h1 + p) usada en las historias de abajo NO es un patrón del DS: es una clase
+ * propia de `kds-links-extra.css` (khipu-more-core), reutiliza tokens del DS pero con su propio
+ * layout — el `<style>` de este shell incluye una copia de esa regla solo para que la preview de
+ * Storybook se vea legible; no se extrae ni se publica.
  */
 const KhipuMoreShell = ({
   mark,
@@ -64,6 +68,9 @@ const KhipuMoreShell = ({
          porque el gap de este wrapper ya cubre esa separación (si no, quedaría doble). */
       .khipu-more-content-stack { display: flex; flex-direction: column; gap: var(--kds-spacing-2); }
       .khipu-more-content-stack > .kds-btn-stack { margin-top: 0; }
+      .kds-heading { display: flex; flex-direction: column; gap: var(--kds-spacing-1); text-align: center; }
+      .kds-heading h1 { margin: 0; font-size: var(--kds-font-size-2xl); font-weight: var(--kds-font-weight-semibold); }
+      .kds-heading p { margin: 0; font-size: var(--kds-font-size-sm); color: var(--kds-color-text-secondary); }
     `}</style>
     <main className="kds-screen active">
       <KdsCard>
@@ -72,7 +79,7 @@ const KhipuMoreShell = ({
           {children}
         </div>
       </KdsCard>
-      <KdsSecureFooter />
+      <KdsSecureFooter>Conexión segura con</KdsSecureFooter>
     </main>
   </div>
 );
@@ -127,11 +134,11 @@ export const ShellWithPair: Story = {
       }
     >
       <div className="kds-heading">
-        <h1>Conecta tu banco</h1>
-        <p>Te llevaremos al sitio de tu banco para que autorices la conexión con tu Asistente.</p>
+        <h1>Vincula tu banco</h1>
+        <p>Te llevaremos al sitio de tu banco para que autorices la vinculación con tu Asistente.</p>
       </div>
       <div className="kds-btn-stack">
-        <KdsButton fullWidth>Conectar mi banco</KdsButton>
+        <KdsButton fullWidth>Vincular mi banco</KdsButton>
       </div>
     </KhipuMoreShell>
   ),
@@ -142,11 +149,11 @@ export const ShellWithPair: Story = {
 // =============================================================================
 
 /**
- * Markup objetivo que `LinkPages.document()` (khipu-more-core) debería emitir, en vez del
- * `.kds-brandbar` + logo plano que emite hoy. Mismo contrato para el tema de Keycloak
- * (MCPK-214): un FreeMarker `.ftl` que arme el mismo HTML.
+ * Markup que `LinkPages.document()` (khipu-more-core) ya emite (MCPK-264), en vez del viejo
+ * `.kds-brandbar` + logo plano. Mismo contrato para el tema de Keycloak (MCPK-214, pendiente):
+ * un FreeMarker `.ftl` que arme el mismo HTML.
  *
- * Hoy (`LinkPages.document()`, sin `.kds-secure-footer`, marca fuera de la card):
+ * Antes (MCPK-263 y versiones previas, sin `.kds-secure-footer`, marca fuera de la card):
  * ```html
  * <div class="kds-payment-stage">
  * <div class="kds-brandbar">{LOGO_SVG}</div>
@@ -158,7 +165,7 @@ export const ShellWithPair: Story = {
  * </div>
  * ```
  *
- * Objetivo (este patrón):
+ * Implementado (este patrón, MCPK-264):
  * ```html
  * <div class="kds-payment-stage">
  * <main class="kds-screen active">
@@ -191,10 +198,9 @@ export const ShellWithPair: Story = {
  *   (implementado en MCPK-264): el badge de tono se superpone a la esquina del mismo mark de arriba
  *   (`.kds-app-status--{tono}`, uno de `success`/`warning`/`error`/`info`) y el `.kds-heading` sigue
  *   debajo, igual que en cualquier otra pantalla — ver `Examples/Khipu More Screens` (KTUF-555).
- * - Hallazgo nuevo, no trackeado aún en KTUF-552: `.kds-kv` de `kds-links.css` (khipu-more-core)
- *   tiene borde/padding/fondo (una caja), mientras que el `.kds-kv` real del DS es solo un grid
- *   inline sin caja. Son visualmente distintos aunque compartan nombre de clase — a decidir en
- *   KTUF-553 si se alinea a uno de los dos o se documenta la diferencia a propósito.
+ * - Resuelto (KTUF-563): la caja de `.kds-kv` no es CSS propio de khipu-more-core — usa el
+ *   modificador real del DS, `.kds-kv--boxed` (más `.kds-kv-value--icon` para la fila con el
+ *   logo del banco), igual que en `Examples/Khipu More Screens` → `Confirm`.
  *
  * @css .kds-payment-stage, .kds-screen, .kds-card-elevated, .kds-app-mark, .kds-app-pair, .kds-secure-footer, .kds-btn-stack
  */

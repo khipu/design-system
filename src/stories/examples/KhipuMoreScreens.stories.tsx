@@ -43,13 +43,13 @@ type Story = StoryObj;
 // =============================================================================
 
 /**
- * `.kds-heading`, `.kds-steps`, `.kds-caption` y la variante "en caja" de `.kds-kv` usadas en
- * estas historias NO son patrones del DS: son clases propias de `kds-links.css`
- * (khipu-more-core), que reutiliza tokens del DS pero inventó su propio layout para estos
- * componentes (el DS no los tiene — `.kds-kv` del DS existe pero es un grid simple sin caja,
- * ver la nota en Patterns/Khipu More Frame). Este `<style>` es solo para que la preview de
- * Storybook se vea legible; no se extrae ni se publica. Si KTUF-553 decide migrar alguna de
- * estas a un patrón real del DS, este bloque se reemplaza por esa clase.
+ * `.kds-heading`, `.kds-steps` y `.kds-caption` usadas en estas historias NO son patrones del
+ * DS: son clases propias de `kds-links-extra.css` (khipu-more-core), que reutiliza tokens del
+ * DS pero inventó su propio layout para estos componentes (el DS no los tiene). Este `<style>`
+ * es solo para que la preview de Storybook se vea legible; no se extrae ni se publica. Si
+ * KTUF-553 decide migrar alguna de estas a un patrón real del DS, este bloque se reemplaza por
+ * esa clase. `.kds-kv` sí es del DS — la variante "en caja" que usa `Confirm` abajo es su propio
+ * modificador (`.kds-kv--boxed`, `.kds-kv-value--icon`, KTUF-563), sin CSS propio de esta página.
  */
 const DemoOnlyStyles = () => (
   <style>{`
@@ -66,9 +66,6 @@ const DemoOnlyStyles = () => (
     .kds-steps li { display: flex; align-items: center; gap: var(--kds-spacing-1); font-size: var(--kds-font-size-sm); }
     .kds-steps .n { width: 24px; height: 24px; flex: none; border-radius: var(--kds-radius-full); background: var(--kds-color-primary-faint); color: var(--kds-color-primary-main); font-size: var(--kds-font-size-xs); font-weight: var(--kds-font-weight-bold); display: grid; place-items: center; }
     .kds-caption { margin: 0; font-size: var(--kds-font-size-xs); color: var(--kds-color-text-secondary); text-align: center; }
-    /* row-gap: spacing-1 entre pares dt/dd — el .kds-kv real del DS no lo fija (queda en 0);
-       acá se agrega porque son elementos de la misma caja. */
-    .kds-kv { border: 1px solid var(--kds-color-border-default); border-radius: var(--kds-radius-md); padding: var(--kds-spacing-2); row-gap: var(--kds-spacing-1); }
   `}</style>
 );
 
@@ -82,7 +79,7 @@ const KhipuMoreShell = ({ mark, children }: { mark: React.ReactNode; children: R
           {children}
         </div>
       </div>
-      <KdsSecureFooter />
+      <KdsSecureFooter>Conexión segura con</KdsSecureFooter>
     </main>
   </div>
 );
@@ -94,10 +91,8 @@ const AppMark = () => (
 );
 
 /** `.kds-app-status--{tone}` superpuesto al mark — reemplaza a `KdsStatusBlock` en estas
- * pantallas de resultado (KTUF-551: "en reemplazo del patrón actual de KdsStatusBlock").
- * Punto todavía abierto en KTUF-551 (reemplaza vs. convive) — estas historias proponen
- * "reemplaza" para las pantallas de identidad/vinculación específicamente; no cambia cómo
- * se usa KdsStatusBlock en otros productos (ver Examples/Khenshin Result Screens). */
+ * pantallas de resultado (implementado en khipu-more-core, MCPK-264); no cambia cómo se usa
+ * `KdsStatusBlock` en otros productos (ver Examples/Khenshin Result Screens). */
 const AppMarkWithStatus = ({ tone, icon }: { tone: 'success' | 'warning' | 'error' | 'info'; icon: string }) => (
   <div className="kds-app-mark">
     <img src={khipuMoreMark} alt="" />
@@ -134,12 +129,15 @@ const Steps = ({ items }: { items: string[] }) => (
   </ol>
 );
 
-const KeyValue = ({ rows }: { rows: { label: string; value: React.ReactNode }[] }) => (
-  <dl className="kds-kv">
+const KeyValue = ({ rows }: { rows: { label: string; value: React.ReactNode; icon?: React.ReactNode }[] }) => (
+  <dl className="kds-kv kds-kv--boxed">
     {rows.map((row) => (
       <Fragment key={row.label}>
         <dt>{row.label}</dt>
-        <dd>{row.value}</dd>
+        <dd className={row.icon ? 'kds-kv-value--icon' : undefined}>
+          {row.icon && <span className="bank-logo">{row.icon}</span>}
+          {row.value}
+        </dd>
       </Fragment>
     ))}
   </dl>
@@ -160,8 +158,8 @@ export const ConnectBank: Story = {
   render: () => (
     <KhipuMoreShell mark={<BankAppPair />}>
       <div className="kds-heading">
-        <h1>Conecta tu banco</h1>
-        <p>Te llevaremos al sitio de tu banco para que autorices la conexión con tu Asistente.</p>
+        <h1>Vincula tu banco</h1>
+        <p>Te llevaremos al sitio de tu banco para que autorices la vinculación con tu Asistente.</p>
       </div>
       <Steps
         items={['Confirmas que eres tú en Khipu More', 'Autorizas el acceso en tu banco', 'Vuelves a tu Asistente']}
@@ -170,7 +168,7 @@ export const ConnectBank: Story = {
         Este enlace sirve una sola vez. Si lo cierras, pide uno nuevo a tu Asistente.
       </KdsAlert>
       <div className="kds-btn-stack">
-        <KdsButton fullWidth>Conectar mi banco</KdsButton>
+        <KdsButton fullWidth>Vincular mi banco</KdsButton>
       </div>
     </KhipuMoreShell>
   ),
@@ -220,13 +218,12 @@ export const Confirm: Story = {
       </div>
       <KeyValue
         rows={[
-          { label: 'Banco', value: 'Banco Security' },
+          { label: 'Banco', value: 'Banco Security', icon: <i className="material-symbols-outlined">account_balance</i> },
           { label: 'Tu cuenta', value: 'ana***@correo.cl' },
         ]}
       />
       <KdsAlert severity="warning" inline>
-        Conecta un banco a la vez: si tienes abierta otra ventana para conectar un banco, ciérrala antes de
-        continuar.
+        ¿No es tu cuenta? No continúes y pide un enlace nuevo a tu Asistente.
       </KdsAlert>
       <div className="kds-btn-stack">
         <KdsButton fullWidth>Continuar a mi banco</KdsButton>
@@ -235,30 +232,34 @@ export const Confirm: Story = {
         </KdsButton>
       </div>
       <p className="kds-caption">Por seguridad, no recargues ni vuelvas atrás en esta página.</p>
+      <p className="kds-caption">
+        Vincula un banco a la vez: si tienes abierta otra ventana para vincular un banco, ciérrala antes de
+        continuar.
+      </p>
     </KhipuMoreShell>
   ),
 };
 
 // =============================================================================
-// BANCO VINCULADO (propuesto — no existe hoy en LinkPages.java)
+// BANCO VINCULADO (éxito de la vinculación)
 // =============================================================================
 
 /**
- * Éxito de la vinculación. **No existe hoy en `LinkPages.java`**: ninguno de sus métodos
- * llama a `page(..., Tone.SUCCESS, ...)` — tras `confirm()` el flujo redirige al banco y,
- * de vuelta, a `OAuthCallbackController` (fuera de `LinkPages`). Esta historia documenta
- * cómo debería verse si/cuando se agregue (propuesta del artifact MCPK-136/137): el badge
- * de estado va superpuesto al mark (`.kds-app-status--success`), no en un `KdsStatusBlock`
- * aparte — ver la nota de `AppMarkWithStatus` arriba.
+ * Éxito de la vinculación. No es `LinkPages`: tras `confirm()` el flujo redirige al banco y, de
+ * vuelta, lo maneja `OAuthCallbackController` (el `case LinkCompletion.Linked` de su switch),
+ * que llama a `LinkPages.page(Tone.SUCCESS, Icon.CHECK, LINKED_TITLE, linkedMessage(bankName))`.
+ * El badge de estado va superpuesto al mark (`.kds-app-status--success`), no en un
+ * `KdsStatusBlock` aparte — ver la nota de `AppMarkWithStatus` arriba.
  */
 export const Linked: Story = {
-  name: 'Banco vinculado (propuesto, no implementado aún)',
+  name: 'Banco vinculado',
   render: () => (
     <KhipuMoreShell mark={<AppMarkWithStatus tone="success" icon="check" />}>
       <div className="kds-heading">
-        <h1>Banco vinculado</h1>
-        <p>Ya conectamos tu banco con tu Asistente. Ya puedes cerrar esta pestaña.</p>
+        <h1>Tu banco quedó vinculado</h1>
+        <p>Vuelve a tu Asistente para seguir la conversación.</p>
       </div>
+      <p className="kds-caption">Ya puedes cerrar esta pestaña.</p>
     </KhipuMoreShell>
   ),
 };
@@ -278,7 +279,7 @@ export const Cancelled: Story = {
     <KhipuMoreShell mark={<AppMarkWithStatus tone="warning" icon="close" />}>
       <div className="kds-heading">
         <h1>Cancelaste la verificación</h1>
-        <p>No conectamos tu banco. Si fue un error, pide un enlace nuevo a tu Asistente y vuelve a intentarlo.</p>
+        <p>No vinculamos tu banco. Si fue un error, pide un enlace nuevo a tu Asistente y vuelve a intentarlo.</p>
       </div>
       <p className="kds-caption">Ya puedes cerrar esta pestaña.</p>
     </KhipuMoreShell>
