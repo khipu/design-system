@@ -15,7 +15,7 @@ class KdsStatusBlockTagLib {
 
         out << "<div class=\"${classes.join(' ')}\" data-status=\"${status?.toString()?.encodeAsHTML()}\">"
         out << '<div class="kds-status-block-icon">'
-        if (icon) out << "<i class=\"material-symbols-outlined\">${icon.toString().encodeAsHTML()}</i>"
+        if (icon) out << "<i class=\"material-symbols-outlined\" aria-hidden=\"true\">${icon.toString().encodeAsHTML()}</i>"
         out << '</div>'
         out << '<div>'
         out << "<h2 class=\"kds-status-block-title\">${title?.toString()?.encodeAsHTML()}</h2>"
